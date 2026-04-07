@@ -1,0 +1,10 @@
+@if (ShouldThrow)
+{
+    throw new InvalidOperationException("Eccezione di esempio lanciata da BuggyComponent!");
+}
+
+<p style="color:#198754">Il componente funziona correttamente. Clicca 'Lancia eccezione' per simulare un errore.</p>
+
+@code {
+    [Parameter] public bool ShouldThrow { get; set; }
+}

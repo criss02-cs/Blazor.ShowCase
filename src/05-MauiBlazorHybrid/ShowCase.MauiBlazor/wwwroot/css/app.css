@@ -1,0 +1,133 @@
+/* Blazor Hybrid — gli stili sono CSS standard, non Bootstrap */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f5;
+    color: #212529;
+    /* Importante per MAUI: evita selezione testo indesiderata su mobile */
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Layout */
+.layout-wrapper { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 220px;
+    background: #512BD4; /* viola MAUI */
+    color: white;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.sidebar-header h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.sidebar-header small { opacity: 0.75; font-size: 0.75rem; }
+
+.nav-list { list-style: none; margin: 0.5rem 0; padding: 0; }
+.nav-list li a {
+    display: block; padding: 0.6rem 1rem;
+    color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.9rem;
+}
+.nav-list li a:hover,
+.nav-list li a.active { background: rgba(255,255,255,0.15); color: white; }
+
+.main-content { flex: 1; padding: 1.5rem; max-width: 900px; overflow-y: auto; }
+
+h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.15rem; margin-bottom: 0.75rem; color: #512BD4; }
+
+/* Info box */
+.info-box {
+    background: #ede7f6;
+    border-left: 4px solid #512BD4;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+}
+
+/* Cards condivise */
+.showcase-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.showcase-card-header {
+    background: #f8f9fa;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.showcase-card-header h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.showcase-card-body { padding: 1rem; }
+
+/* Badges */
+.badge-maui { background: #512BD4; color: white; padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.badge-native { background: #2e7d32; color: white; padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.badge-warning { background: #ffc107; color: #212529; padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+
+/* Tabelle */
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0.45rem 0.75rem; border: 1px solid #dee2e6; text-align: left; font-size: 0.88rem; }
+th { background: #f8f9fa; font-weight: 600; }
+tr:nth-child(even) { background: #fafafa; }
+
+/* Form */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.25rem; font-weight: 600; font-size: 0.88rem; }
+.form-group input, .form-group select {
+    width: 100%; padding: 0.45rem 0.75rem;
+    border: 1px solid #dee2e6; border-radius: 4px; font-size: 0.9rem;
+}
+
+/* Bottoni */
+.btn {
+    padding: 0.45rem 1.1rem; border: none; border-radius: 4px;
+    cursor: pointer; font-size: 0.88rem; font-weight: 600;
+}
+.btn-primary { background: #512BD4; color: white; }
+.btn-success { background: #198754; color: white; }
+.btn-danger  { background: #dc3545; color: white; }
+.btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+/* Code */
+code {
+    background: #f1f3f5; padding: 0.1em 0.4em;
+    border-radius: 3px; font-size: 0.82em; font-family: monospace;
+    -webkit-user-select: text; user-select: text;
+}
+pre {
+    background: #1e1e1e; color: #d4d4d4; padding: 1rem;
+    border-radius: 6px; overflow-x: auto; font-size: 0.82rem; margin: 0.5rem 0 1rem;
+    -webkit-user-select: text; user-select: text;
+}
+
+/* Loading screen */
+.loading-screen {
+    display: flex; align-items: center; justify-content: center;
+    height: 100vh; color: #512BD4; font-size: 1.1rem;
+}
+
+/* Blazor error UI */
+#blazor-error-ui {
+    display: none; background: #b32121; color: white;
+    padding: 0.75rem 1rem; position: fixed; bottom: 0; width: 100%;
+}
+
+.valid.modified:not([type=checkbox]) { outline: 1px solid #26b050; }
+.invalid { outline: 1px solid #e50000; }
+.validation-message { color: #e50000; font-size: 0.8rem; }

@@ -1,0 +1,71 @@
+@page "/dependency-injection"
+@rendermode InteractiveServer
+@inject CounterState ScopedCounter
+@inject ISingletonCounter SingletonCounter
+@inject IProductService ProductService
+
+<PageTitle>Dependency Injection</PageTitle>
+
+<h1>Dependency Injection in Blazor Server</h1>
+
+<div class="info-box">
+    In Interactive Server, <strong>Scoped</strong> = un'istanza per circuito (sessione/tab).
+    Diverso da ASP.NET Core dove Scoped = per request HTTP.
+</div>
+
+<ShowCaseCard Title="Scoped — Per circuito (tab)">
+    <p>Questa istanza è condivisa tra tutti i componenti <em>della stessa tab</em>.</p>
+    <p>Valore: <strong>@ScopedCounter.Count</strong></p>
+    <button class="btn btn-primary" @onclick="() => ScopedCounter.Increment()">+1 (Scoped)</button>
+    <p style="font-size:0.8rem; color:#666; margin-top:0.5rem">
+        Apri una nuova tab: avrà un valore diverso.
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Singleton — Condiviso tra tutti gli utenti">
+    <p>Questa istanza è unica per tutta l'applicazione. Tutti gli utenti vedono lo stesso valore.</p>
+    <p>Valore: <strong>@SingletonCounter.Count</strong></p>
+    <button class="btn btn-primary" @onclick="IncrementSingleton">+1 (Singleton)</button>
+    <p style="font-size:0.8rem; color:#e65100; margin-top:0.5rem">
+        Attenzione: in Singleton non usare DbContext o servizi non thread-safe!
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Tabella dei lifetime">
+    <table>
+        <tr><th>Lifetime</th><th>In Interactive Server</th><th>Uso tipico</th></tr>
+        <tr>
+            <td><code>Singleton</code></td>
+            <td>Una per applicazione</td>
+            <td>Cache, configurazione, contatori globali</td>
+        </tr>
+        <tr>
+            <td><code>Scoped</code></td>
+            <td>Una per circuito (tab)</td>
+            <td>Stato utente, DbContext, servizi di sessione</td>
+        </tr>
+        <tr>
+            <td><code>Transient</code></td>
+            <td>Una per injection</td>
+            <td>Servizi leggeri stateless</td>
+        </tr>
+    </table>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Registrazione in Program.cs">
+    <pre>builder.Services.AddScoped&lt;CounterState&gt;();         // per circuito
+builder.Services.AddSingleton&lt;ISingletonCounter, SingletonCounter&gt;(); // globale
+builder.Services.AddTransient&lt;IEmailSender, EmailSender&gt;();  // per uso
+
+// Anche HttpClient factory:
+builder.Services.AddHttpClient&lt;IWeatherService, WeatherService&gt;(client =&gt;
+    client.BaseAddress = new Uri("https://api.example.com"));</pre>
+</ShowCaseCard>
+
+@code {
+    private void IncrementSingleton()
+    {
+        SingletonCounter.Increment();
+        StateHasChanged();
+    }
+}

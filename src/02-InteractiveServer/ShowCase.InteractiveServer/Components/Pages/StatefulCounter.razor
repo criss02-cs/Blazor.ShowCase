@@ -1,0 +1,80 @@
+@page "/stateful-counter"
+@rendermode InteractiveServer
+@inject CounterState State
+
+<PageTitle>Stateful Counter</PageTitle>
+
+<h1>Stateful Counter</h1>
+
+<div class="info-box">
+    Lo stato del counter è mantenuto in un servizio <strong>Scoped</strong> (<code>CounterState</code>).
+    Naviga via e torna: il valore <strong>persiste</strong> finché il circuito SignalR è attivo.
+</div>
+
+<ShowCaseCard Title="Counter con stato persistente">
+    <div class="counter-display">@State.Count</div>
+    <div class="btn-row">
+        <button class="btn btn-primary" @onclick="Increment">+1</button>
+        <button class="btn btn-primary" @onclick="IncrementBy5">+5</button>
+        <button class="btn btn-danger"  @onclick="Reset">Reset</button>
+    </div>
+    <p style="margin-top:0.75rem; color:#666; font-size:0.85rem">
+        Navigazioni: @State.NavigationCount |
+        Ultimo aggiornamento: @State.LastUpdated.ToString("HH:mm:ss")
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Timer automatico">
+    <p>Il counter si incrementa automaticamente ogni secondo (lato server via <code>Timer</code>):</p>
+    @if (!autoRunning)
+    {
+        <button class="btn btn-success" @onclick="StartAuto">Avvia auto-increment</button>
+    }
+    else
+    {
+        <button class="btn btn-danger" @onclick="StopAuto">Ferma auto-increment</button>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Perché Scoped funziona in Interactive Server">
+    <pre>// In Interactive Server, Scoped = per circuito (per tab/sessione)
+// Diverso da ASP.NET Core normale dove Scoped = per request HTTP
+
+builder.Services.AddScoped&lt;CounterState&gt;(); // ✅ persiste per sessione
+
+// Singleton = condiviso tra tutti gli utenti (attenzione ai conflitti!)
+// Transient = nuova istanza a ogni injection</pre>
+</ShowCaseCard>
+
+@code {
+    private bool autoRunning;
+    private System.Threading.Timer? timer;
+
+    protected override void OnInitialized()
+    {
+        State.NavigationCount++;
+    }
+
+    private void Increment() => State.Increment(1);
+    private void IncrementBy5() => State.Increment(5);
+    private void Reset() => State.Reset();
+
+    private void StartAuto()
+    {
+        autoRunning = true;
+        timer = new System.Threading.Timer(_ =>
+        {
+            State.Increment(1);
+            InvokeAsync(StateHasChanged);
+        }, null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+    }
+
+    private void StopAuto()
+    {
+        autoRunning = false;
+        timer?.Dispose();
+        timer = null;
+    }
+
+    public void Dispose() => timer?.Dispose();
+}

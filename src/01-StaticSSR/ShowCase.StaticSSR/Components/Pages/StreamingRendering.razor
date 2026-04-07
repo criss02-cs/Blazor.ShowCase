@@ -1,0 +1,54 @@
+@page "/streaming-rendering"
+@attribute [StreamRendering]
+@inject IWeatherService WeatherService
+
+<PageTitle>Streaming Rendering</PageTitle>
+
+<h1>Streaming Rendering</h1>
+
+<div class="info-box">
+    <code>@@attribute [StreamRendering]</code> — Il server invia subito l'HTML iniziale (con il placeholder),
+    poi aggiorna il DOM quando i dati sono pronti. Nessun WebSocket, solo HTTP chunked transfer.
+</div>
+
+@if (forecasts is null)
+{
+    <p>Caricamento previsioni meteo... <em>(questo HTML è arrivato subito)</em></p>
+}
+else
+{
+    <p>Dati caricati dopo un ritardo simulato di 1,5 secondi:</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Temp. (°C)</th>
+                <th>Temp. (°F)</th>
+                <th>Sommario</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in forecasts)
+            {
+                <tr>
+                    <td>@f.Date.ToShortDateString()</td>
+                    <td>@f.TemperatureC</td>
+                    <td>@f.TemperatureF</td>
+                    <td>@f.Summary</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IEnumerable<WeatherForecast>? forecasts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Simula latenza: il browser riceve prima l'HTML "Caricamento..."
+        // poi questo blocco aggiorna il DOM senza reload
+        await Task.Delay(1500);
+        forecasts = await WeatherService.GetForecastsAsync(7);
+    }
+}

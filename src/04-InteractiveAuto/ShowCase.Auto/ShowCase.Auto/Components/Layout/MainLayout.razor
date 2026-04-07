@@ -1,0 +1,24 @@
+@inherits LayoutComponentBase
+
+<div class="layout-wrapper">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Interactive Auto</h2>
+            <span class="render-mode-badge render-mode-auto">Auto</span>
+        </div>
+        <ul class="nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/auto-mode-demo">Transizione Modalità</a></li>
+            <li><a href="/persistent-state">Persistent State</a></li>
+            <li><a href="/hybrid-rendering">Hybrid Rendering</a></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Errore non gestito. <a href="." class="reload">Ricarica</a>
+    <span class="dismiss">×</span>
+</div>

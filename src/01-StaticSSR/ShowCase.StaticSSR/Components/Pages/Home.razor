@@ -1,0 +1,47 @@
+@page "/"
+
+<PageTitle>Static SSR — ShowCase</PageTitle>
+
+<h1>Static Server-Side Rendering</h1>
+<p>In questa modalità ogni richiesta HTTP genera HTML sul server e lo invia al browser. Non c'è WebSocket né circuito Blazor attivo.</p>
+
+<div class="info-box">
+    <strong>Render Mode:</strong> Nessuno (SSR puro). Il componente viene eseguito solo durante la richiesta HTTP iniziale.
+</div>
+
+<h2>Funzionalità dimostrate</h2>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+    <ShowCaseCard Title="Streaming Rendering" RenderModeBadge="SSR" BadgeColor="primary">
+        Usa <code>@@attribute [StreamRendering]</code> per inviare HTML progressivamente al browser.
+        <br/><a href="/streaming-rendering">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Form Handling" RenderModeBadge="SSR" BadgeColor="primary">
+        <code>EditForm</code> con <code>[SupplyParameterFromForm]</code> e antiforgery automatico.
+        <br/><a href="/form-handling">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Route Parameters" RenderModeBadge="SSR" BadgeColor="primary">
+        Route constraints, parametri opzionali e catch-all routes.
+        <br/><a href="/route-parameters/42">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="HttpContext Access" RenderModeBadge="SSR" BadgeColor="primary">
+        Accesso diretto a <code>HttpContext</code>, header, cookies, query string (solo SSR).
+        <br/><a href="/http-context">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Enhanced Navigation" RenderModeBadge="SSR" BadgeColor="primary">
+        Blazor 8+ enhanced navigation: navigazione SPA-like senza full page reload.
+        <br/><a href="/enhanced-navigation">→ Demo</a>
+    </ShowCaseCard>
+</div>
+
+<h2>Vincolo chiave di Static SSR</h2>
+<pre>// ERRORE: gli eventi interattivi non funzionano in Static SSR
+&lt;button @@onclick="DoSomething"&gt;Click&lt;/button&gt;  ❌
+
+// Per avere interattività, serve un render mode esplicito:
+// @@rendermode InteractiveServer
+// @@rendermode InteractiveWebAssembly
+// @@rendermode InteractiveAuto</pre>

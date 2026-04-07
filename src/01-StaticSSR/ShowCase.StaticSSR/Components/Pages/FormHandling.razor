@@ -1,0 +1,90 @@
+@page "/form-handling"
+
+<PageTitle>Form Handling SSR</PageTitle>
+
+<h1>Form Handling in Static SSR</h1>
+
+<div class="info-box">
+    In Static SSR i form vengono gestiti tramite <code>[SupplyParameterFromForm]</code>.
+    Il submit fa una POST HTTP normale; Blazor deserializza automaticamente i valori del form
+    e protegge con antiforgery token integrato.
+</div>
+
+@if (isSubmitted)
+{
+    <div class="success-message">
+        <strong>Form ricevuto!</strong><br/>
+        Nome: @model.Name | Email: @model.Email | Età: @model.Age | Categoria: @model.Category
+    </div>
+}
+
+<EditForm Model="model" OnValidSubmit="HandleSubmit" FormName="ContactForm" method="post">
+    <DataAnnotationsValidator />
+
+    <div class="form-group">
+        <label>Nome</label>
+        <InputText @bind-Value="model.Name" />
+        <ValidationMessage For="() => model.Name" />
+    </div>
+
+    <div class="form-group">
+        <label>Email</label>
+        <InputText @bind-Value="model.Email" type="email" />
+        <ValidationMessage For="() => model.Email" />
+    </div>
+
+    <div class="form-group">
+        <label>Età</label>
+        <InputNumber @bind-Value="model.Age" />
+        <ValidationMessage For="() => model.Age" />
+    </div>
+
+    <div class="form-group">
+        <label>Categoria</label>
+        <InputSelect @bind-Value="model.Category">
+            <option value="">-- Seleziona --</option>
+            <option value="developer">Developer</option>
+            <option value="designer">Designer</option>
+            <option value="manager">Manager</option>
+        </InputSelect>
+        <ValidationMessage For="() => model.Category" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Invia (POST HTTP)</button>
+</EditForm>
+
+<h2>Come funziona</h2>
+<pre>// Il modello viene popolato automaticamente dai valori del form (POST body)
+[SupplyParameterFromForm]
+private ContactModel model { get; set; } = new();
+
+// Blazor aggiunge automaticamente l'antiforgery token nel form
+// Non serve configurazione aggiuntiva con AddRazorComponents()</pre>
+
+@code {
+    [SupplyParameterFromForm]
+    private ContactModel model { get; set; } = new();
+
+    private bool isSubmitted;
+
+    private void HandleSubmit()
+    {
+        isSubmitted = true;
+    }
+
+    private class ContactModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Il nome è obbligatorio")]
+        public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Email non valida")]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Range(1, 120, ErrorMessage = "Età tra 1 e 120")]
+        public int Age { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Seleziona una categoria")]
+        public string Category { get; set; } = string.Empty;
+    }
+}

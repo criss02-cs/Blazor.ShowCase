@@ -1,0 +1,97 @@
+@page "/live-search"
+@rendermode InteractiveServer
+@inject IProductService ProductService
+
+<PageTitle>Live Search</PageTitle>
+
+<h1>Live Search</h1>
+
+<div class="info-box">
+    <code>@@oninput</code> triggera ad ogni tasto. Poiché siamo in Interactive Server,
+    la ricerca avviene sul server via SignalR — <strong>nessuna chiamata HTTP aggiuntiva</strong>.
+</div>
+
+<ShowCaseCard Title="Ricerca prodotti in tempo reale">
+    <div class="form-group">
+        <label>Cerca prodotto:</label>
+        <input type="text" placeholder="es. laptop, telefono..."
+               @oninput="OnSearchInput" value="@searchTerm" />
+    </div>
+
+    @if (isLoading)
+    {
+        <p><em>Ricerca in corso...</em></p>
+    }
+    else if (results is not null)
+    {
+        <p>@results.Count() risultati per "<strong>@searchTerm</strong>":</p>
+        <table>
+            <thead><tr><th>Nome</th><th>Categoria</th><th>Prezzo</th></tr></thead>
+            <tbody>
+                @foreach (var p in results)
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td>@p.Category</td>
+                        <td>€ @p.Price.ToString("F2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!results.Any())
+        {
+            <p style="color:#6c757d">Nessun prodotto trovato.</p>
+        }
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Debounce con CancellationToken">
+    <pre>private CancellationTokenSource? _cts;
+
+private async Task OnSearchInput(ChangeEventArgs e)
+{
+    searchTerm = e.Value?.ToString() ?? "";
+
+    // Cancella la ricerca precedente (debounce)
+    _cts?.Cancel();
+    _cts = new CancellationTokenSource();
+
+    await Task.Delay(300, _cts.Token); // attendi 300ms
+    results = await ProductService.SearchAsync(searchTerm);
+}</pre>
+</ShowCaseCard>
+
+@code {
+    private string searchTerm = string.Empty;
+    private IEnumerable<Product>? results;
+    private bool isLoading;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        results = await ProductService.GetProductsAsync();
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        searchTerm = e.Value?.ToString() ?? string.Empty;
+        isLoading = true;
+
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+
+        try
+        {
+            await Task.Delay(300, _cts.Token);
+            results = await ProductService.GetProductsAsync();
+            results = results.Where(p =>
+                p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                p.Category.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

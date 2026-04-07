@@ -1,0 +1,86 @@
+/* ShowCase Shared Styles */
+
+.showcase-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.showcase-card-header {
+    background: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.showcase-card-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.showcase-card-description {
+    padding: 0.5rem 1rem 0;
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.showcase-card-body {
+    padding: 1rem;
+}
+
+/* Render Mode Badges */
+.render-mode-badge {
+    display: inline-block;
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.render-mode-ssr {
+    background: #e3f2fd;
+    color: #1565c0;
+    border: 1px solid #90caf9;
+}
+
+.render-mode-server {
+    background: #f3e5f5;
+    color: #6a1b9a;
+    border: 1px solid #ce93d8;
+}
+
+.render-mode-wasm {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+
+.render-mode-auto {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+}
+
+/* Badge generic */
+.badge {
+    display: inline-block;
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-primary { background: #0d6efd; color: white; }
+.badge-success { background: #198754; color: white; }
+.badge-warning { background: #ffc107; color: #212529; }
+.badge-danger  { background: #dc3545; color: white; }
+.badge-info    { background: #0dcaf0; color: #212529; }

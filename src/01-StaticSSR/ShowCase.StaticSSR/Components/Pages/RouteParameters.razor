@@ -1,0 +1,54 @@
+@page "/route-parameters/{Id:int}"
+@page "/route-parameters/{Id:int}/{Name?}"
+
+<PageTitle>Route Parameters</PageTitle>
+
+<h1>Route Parameters</h1>
+
+<div class="info-box">
+    URL corrente: <code>/route-parameters/@Id@(Name is not null ? "/" + Name : "")</code>
+</div>
+
+<ShowCaseCard Title="Parametro obbligatorio (int constraint)" RenderModeBadge="SSR">
+    <strong>Id:</strong> @Id
+    <br/>Navigazione:
+    <a href="/route-parameters/1">Id=1</a> |
+    <a href="/route-parameters/42">Id=42</a> |
+    <a href="/route-parameters/999">Id=999</a>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Parametro opzionale">
+    <strong>Name:</strong> @(Name ?? "(non fornito)")
+    <br/>Navigazione:
+    <a href="/route-parameters/@Id">Senza nome</a> |
+    <a href="/route-parameters/@Id/Alice">Name=Alice</a> |
+    <a href="/route-parameters/@Id/Bob">Name=Bob</a>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Route Constraints disponibili">
+    <table>
+        <tr><th>Constraint</th><th>Esempio</th><th>Descrizione</th></tr>
+        <tr><td><code>:int</code></td><td><code>/item/{Id:int}</code></td><td>Solo interi</td></tr>
+        <tr><td><code>:long</code></td><td><code>/item/{Id:long}</code></td><td>Solo long</td></tr>
+        <tr><td><code>:guid</code></td><td><code>/item/{Id:guid}</code></td><td>Solo GUID</td></tr>
+        <tr><td><code>:bool</code></td><td><code>/item/{Flag:bool}</code></td><td>true/false</td></tr>
+        <tr><td><code>:alpha</code></td><td><code>/item/{Name:alpha}</code></td><td>Solo lettere</td></tr>
+        <tr><td><code>{Name?}</code></td><td><code>/item/{Name?}</code></td><td>Opzionale</td></tr>
+        <tr><td><code>{*Rest}</code></td><td><code>/item/{*Rest}</code></td><td>Catch-all</td></tr>
+    </table>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Query String Parameters">
+    <p>Usa <code>[SupplyParameterFromQuery]</code> per leggere i parametri dalla query string:</p>
+    <pre>@@page "/search"
+[SupplyParameterFromQuery]
+public string? Q { get; set; }
+
+[SupplyParameterFromQuery(Name = "page")]
+public int PageNumber { get; set; } = 1;</pre>
+</ShowCaseCard>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [Parameter] public string? Name { get; set; }
+}

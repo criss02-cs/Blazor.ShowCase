@@ -1,0 +1,13 @@
+@namespace ShowCase.Shared.Components
+
+<span class="render-mode-badge render-mode-@CssClass" title="Render Mode corrente">
+    @Label
+</span>
+
+@code {
+    private string Label => OperatingSystem.IsBrowser() ? "WebAssembly"
+        : "Server";
+
+    private string CssClass => OperatingSystem.IsBrowser() ? "wasm"
+        : "server";
+}

@@ -1,0 +1,164 @@
+@page "/browser-apis"
+@rendermode InteractiveWebAssembly
+@inject IJSRuntime JS
+
+<PageTitle>Browser APIs</PageTitle>
+
+<h1>Browser APIs</h1>
+
+<div class="info-box">
+    In WASM, le API del browser sono accessibili tramite <code>IJSRuntime</code>
+    o direttamente via interop. Queste API <strong>non sono disponibili in Interactive Server</strong>.
+</div>
+
+<ShowCaseCard Title="Geolocation API">
+    <button class="btn btn-primary" @onclick="GetLocation">Ottieni posizione GPS</button>
+    @if (location is not null)
+    {
+        <p style="margin-top:0.5rem">
+            Latitudine: <strong>@location.Value.Lat.ToString("F6")</strong> |
+            Longitudine: <strong>@location.Value.Lon.ToString("F6")</strong> |
+            Precisione: @location.Value.Accuracy m
+        </p>
+    }
+    @if (locationError is not null)
+    {
+        <p style="color:#dc3545; margin-top:0.5rem">@locationError</p>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Clipboard API">
+    <div class="form-group">
+        <label>Testo da copiare:</label>
+        <input @bind="clipboardText" placeholder="Scrivi qualcosa..." />
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-primary" @onclick="CopyText">Copia negli appunti</button>
+        <button class="btn btn-primary" @onclick="PasteText">Leggi appunti</button>
+    </div>
+    @if (clipboardResult is not null)
+    {
+        <p style="margin-top:0.5rem">@clipboardResult</p>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Navigator / Device Info">
+    <button class="btn btn-primary" @onclick="LoadDeviceInfo">Carica info dispositivo</button>
+    @if (deviceInfo is not null)
+    {
+        <table style="margin-top:0.5rem">
+            @foreach (var (k, v) in deviceInfo)
+            {
+                <tr><td><strong>@k</strong></td><td>@v</td></tr>
+            }
+        </table>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Online/Offline Detection">
+    <p>Stato connessione:
+        @if (isRendered)
+        {
+            <strong style="color:@(isOnline ? "#198754" : "#dc3545")">@(isOnline ? "✅ Online" : "❌ Offline")</strong>
+        }
+        else
+        {
+            <em style="color:#666">rilevamento in corso...</em>
+        }
+    </p>
+    <p style="font-size:0.85rem; color:#666">In WASM, puoi ascoltare gli eventi <code>online</code>/<code>offline</code> del browser.</p>
+    <pre>// In JavaScript:
+window.addEventListener('online',  () => dotnetObj.invokeMethodAsync('SetOnline', true));
+window.addEventListener('offline', () => dotnetObj.invokeMethodAsync('SetOnline', false));</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Regola: JS Interop e prerendering">
+    <p>Questo componente usa <code>@@rendermode InteractiveWebAssembly</code>, ma Blazor esegue comunque
+    un <strong>prerendering SSR</strong> sul server prima di attivare l'interattività.
+    Durante il prerendering, <code>IJSRuntime</code> non è disponibile.</p>
+    <pre>// ❌ SBAGLIATO — eseguito anche durante il prerendering SSR
+protected override async Task OnInitializedAsync()
+&#123;
+    var online = await JS.InvokeAsync&lt;bool&gt;("eval", "navigator.onLine");
+    // → InvalidOperationException!
+&#125;
+
+// ✅ CORRETTO — eseguito solo dopo il mount nel browser
+protected override async Task OnAfterRenderAsync(bool firstRender)
+&#123;
+    if (!firstRender) return;
+    var online = await JS.InvokeAsync&lt;bool&gt;("eval", "navigator.onLine");
+    StateHasChanged(); // notifica il re-render con il nuovo valore
+&#125;
+
+// ✅ ALTERNATIVA — disabilita il prerendering
+@@rendermode new InteractiveWebAssemblyRenderMode(prerender: false)</pre>
+</ShowCaseCard>
+
+@code {
+    private (double Lat, double Lon, double Accuracy)? location;
+    private string? locationError;
+    private string clipboardText = string.Empty;
+    private string? clipboardResult;
+    private List<(string, string)>? deviceInfo;
+    private bool isOnline = true;
+    private bool isRendered;
+
+    // OnInitializedAsync viene chiamato anche durante il prerendering SSR,
+    // dove IJSRuntime non è disponibile. Le chiamate JS vanno in OnAfterRenderAsync,
+    // che viene eseguito solo dopo che il componente è stato montato nel browser.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        isRendered = true;
+        isOnline = await JS.InvokeAsync<bool>("eval", "navigator.onLine");
+        StateHasChanged();
+    }
+
+    private async Task GetLocation()
+    {
+        locationError = null;
+        try
+        {
+            var pos = await JS.InvokeAsync<double[]>("eval",
+                "new Promise((res,rej) => navigator.geolocation.getCurrentPosition(" +
+                "p => res([p.coords.latitude, p.coords.longitude, p.coords.accuracy])," +
+                "e => rej(e.message)))");
+            location = (pos[0], pos[1], pos[2]);
+        }
+        catch (Exception ex)
+        {
+            locationError = $"Errore: {ex.Message}";
+        }
+    }
+
+    private async Task CopyText()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", clipboardText);
+        clipboardResult = "Testo copiato negli appunti!";
+    }
+
+    private async Task PasteText()
+    {
+        var text = await JS.InvokeAsync<string>("navigator.clipboard.readText");
+        clipboardResult = $"Letto dagli appunti: \"{text}\"";
+    }
+
+    private async Task LoadDeviceInfo()
+    {
+        deviceInfo = [];
+        var ua = await JS.InvokeAsync<string>("eval", "navigator.userAgent");
+        var lang = await JS.InvokeAsync<string>("eval", "navigator.language");
+        var platform = await JS.InvokeAsync<string>("eval", "navigator.platform");
+        var cores = await JS.InvokeAsync<int>("eval", "navigator.hardwareConcurrency");
+        var memory = await JS.InvokeAsync<string>("eval", "navigator.deviceMemory?.toString() ?? 'N/A'");
+        var online = await JS.InvokeAsync<bool>("eval", "navigator.onLine");
+
+        deviceInfo.Add(("User Agent", ua));
+        deviceInfo.Add(("Lingua", lang));
+        deviceInfo.Add(("Platform", platform));
+        deviceInfo.Add(("CPU cores", cores.ToString()));
+        deviceInfo.Add(("Memoria (GB)", memory));
+        deviceInfo.Add(("Online", online.ToString()));
+    }
+}

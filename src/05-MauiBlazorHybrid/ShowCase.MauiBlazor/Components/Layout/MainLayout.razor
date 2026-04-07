@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+
+<div class="layout-wrapper">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>.NET MAUI Blazor</h2>
+            <small>Hybrid App</small>
+        </div>
+        <ul class="nav-list">
+            <li><NavLink href="" Match="NavLinkMatch.All">Home</NavLink></li>
+            <li><NavLink href="device-info">Device Info</NavLink></li>
+            <li><NavLink href="connectivity">Connectivity</NavLink></li>
+            <li><NavLink href="geolocation">Geolocation</NavLink></li>
+            <li><NavLink href="file-system">File System</NavLink></li>
+            <li><NavLink href="preferences">Preferences</NavLink></li>
+            <li><NavLink href="hybrid-vs-web">Hybrid vs Web</NavLink></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        @Body
+    </main>
+</div>

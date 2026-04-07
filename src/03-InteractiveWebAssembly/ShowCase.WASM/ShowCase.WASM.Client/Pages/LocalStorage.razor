@@ -1,0 +1,127 @@
+@page "/local-storage"
+@rendermode InteractiveWebAssembly
+@inject IJSRuntime JS
+
+<PageTitle>Local Storage</PageTitle>
+
+<h1>Local Storage</h1>
+
+<div class="info-box">
+    <code>localStorage</code> permette di persistere dati nel browser anche dopo il refresh.
+    In WASM, è accessibile via <code>IJSRuntime</code> senza round-trip al server.
+</div>
+
+<ShowCaseCard Title="Salva e leggi dati">
+    <div class="form-group">
+        <label>Chiave:</label>
+        <input @bind="key" placeholder="es. nome" />
+    </div>
+    <div class="form-group">
+        <label>Valore:</label>
+        <input @bind="value" placeholder="es. Mario" />
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-primary" @onclick="Save">Salva in localStorage</button>
+        <button class="btn btn-primary" @onclick="Load">Leggi da localStorage</button>
+        <button class="btn btn-danger"  @onclick="Remove">Rimuovi</button>
+    </div>
+    @if (result is not null)
+    {
+        <p style="margin-top:0.75rem">Risultato: <strong>@result</strong></p>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Elenco chiavi in localStorage">
+    <button class="btn btn-primary" @onclick="LoadAllKeys">Carica tutte le chiavi</button>
+    @if (allKeys is not null)
+    {
+        @if (allKeys.Count == 0)
+        {
+            <p style="margin-top:0.5rem; color:#6c757d">localStorage è vuoto.</p>
+        }
+        else
+        {
+            <table style="margin-top:0.5rem">
+                <thead><tr><th>Chiave</th><th>Valore</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var k in allKeys)
+                    {
+                        <tr>
+                            <td>@k.Key</td>
+                            <td>@k.Value</td>
+                            <td>
+                                <button class="btn btn-danger"
+                                        style="padding:0.2rem 0.5rem; font-size:0.75rem"
+                                        @onclick="() => RemoveKey(k.Key)">×</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Implementazione">
+    <pre>// Salva
+await JS.InvokeVoidAsync("localStorage.setItem", "nome", "Mario");
+
+// Leggi
+var valore = await JS.InvokeAsync&lt;string?&gt;("localStorage.getItem", "nome");
+
+// Rimuovi
+await JS.InvokeVoidAsync("localStorage.removeItem", "nome");
+
+// Cancella tutto
+await JS.InvokeVoidAsync("localStorage.clear");
+
+// Nota: localStorage vs sessionStorage
+// localStorage  → persiste tra sessioni (fino a clear manuale)
+// sessionStorage → cancellato alla chiusura del tab</pre>
+</ShowCaseCard>
+
+@code {
+    private string key = string.Empty;
+    private string value = string.Empty;
+    private string? result;
+    private List<(string Key, string? Value)>? allKeys;
+
+    private async Task Save()
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        await JS.InvokeVoidAsync("localStorage.setItem", key, value);
+        result = $"Salvato: [{key}] = \"{value}\"";
+    }
+
+    private async Task Load()
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        var v = await JS.InvokeAsync<string?>("localStorage.getItem", key);
+        result = v is not null ? $"Letto: [{key}] = \"{v}\"" : $"Chiave [{key}] non trovata";
+    }
+
+    private async Task Remove()
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        await JS.InvokeVoidAsync("localStorage.removeItem", key);
+        result = $"Rimosso: [{key}]";
+    }
+
+    private async Task LoadAllKeys()
+    {
+        var length = await JS.InvokeAsync<int>("eval", "localStorage.length");
+        allKeys = [];
+        for (int i = 0; i < length; i++)
+        {
+            var k = await JS.InvokeAsync<string>("eval", $"localStorage.key({i})");
+            var v = await JS.InvokeAsync<string?>("localStorage.getItem", k);
+            allKeys.Add((k, v));
+        }
+    }
+
+    private async Task RemoveKey(string k)
+    {
+        await JS.InvokeVoidAsync("localStorage.removeItem", k);
+        await LoadAllKeys();
+    }
+}

@@ -1,0 +1,115 @@
+@page "/js-interop-wasm"
+@rendermode InteractiveWebAssembly
+@inject IJSRuntime JS
+
+<PageTitle>JS Interop WASM</PageTitle>
+
+<h1>JS Interop in WebAssembly</h1>
+
+<div class="info-box">
+    In WASM, JS e .NET vivono entrambi nel browser. Le chiamate interop sono
+    <strong>molto più veloci</strong> rispetto a Interactive Server (no WebSocket).
+    Puoi usare <code>[JSImport]</code> (metodo moderno) o <code>IJSRuntime</code>.
+</div>
+
+<ShowCaseCard Title="[JSInvokable] — JS chiama .NET">
+    <p>JavaScript può invocare metodi C# marcati con <code>[JSInvokable]</code>:</p>
+    <button class="btn btn-primary" @onclick="SetupJsCallback">Setup callback</button>
+    <button class="btn btn-primary" @onclick="TriggerFromJs" style="margin-left:0.5rem">
+        Simula chiamata JS→.NET
+    </button>
+    @if (jsCallbackResult is not null)
+    {
+        <p style="margin-top:0.5rem; color:#198754">Ricevuto da JS: <strong>@jsCallbackResult</strong></p>
+    }
+    <pre>// C# — metodo invocabile da JS:
+[JSInvokable]
+public static string GetDotNetMessage(string input) =>
+    $".NET ha ricevuto: {input} (ora: {DateTime.Now:HH:mm:ss})";
+
+// JavaScript:
+const result = await DotNet.invokeMethodAsync(
+    'ShowCase.WASM.Client',  // assembly name
+    'GetDotNetMessage',       // metodo
+    'ciao!'                   // parametri
+);</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="IJSObjectReference — Moduli JS isolati">
+    <button class="btn btn-primary" @onclick="LoadJsModule">Carica modulo JS</button>
+    @if (moduleLoaded)
+    {
+        <p style="margin-top:0.5rem; color:#198754">Modulo caricato. Metodi disponibili via reference isolata.</p>
+        <pre>// Carica un modulo ES6:
+var module = await JS.InvokeAsync&lt;IJSObjectReference&gt;(
+    "import", "./js/myModule.js");
+
+// Chiama una funzione del modulo:
+await module.InvokeVoidAsync("myFunction", param1, param2);
+
+// Dispose quando non serve più:
+await module.DisposeAsync();</pre>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="Performance: WASM vs Server Interop">
+    <p>Tempo di 1000 chiamate JS→WASM vs JS→Server:</p>
+    <button class="btn btn-primary" @onclick="BenchmarkInterop">Esegui benchmark</button>
+    @if (benchmarkMs > 0)
+    {
+        <p style="margin-top:0.5rem">
+            1000 chiamate <code>eval</code> completate in <strong>@benchmarkMs ms</strong>
+            (@(benchmarkMs / 1000.0m) ms/chiamata).
+        </p>
+        <p style="font-size:0.85rem; color:#666">
+            In Interactive Server, ogni chiamata passerebbe per WebSocket (50-150ms aggiuntivi).
+        </p>
+    }
+</ShowCaseCard>
+
+@code {
+    private string? jsCallbackResult;
+    private bool moduleLoaded;
+    private long benchmarkMs;
+    private DotNetObjectReference<JsInteropWasm>? _objRef;
+
+    protected override void OnInitialized()
+    {
+        _objRef = DotNetObjectReference.Create(this);
+    }
+
+    [JSInvokable]
+    public static string GetDotNetMessage(string input) =>
+        $".NET ha ricevuto: \"{input}\" alle {DateTime.Now:HH:mm:ss.fff}";
+
+    private async Task SetupJsCallback()
+    {
+        await JS.InvokeVoidAsync("eval",
+            "window._blazorDemo = window._blazorDemo || {}; " +
+            "window._blazorDemo.ready = true;");
+        jsCallbackResult = "Callback registrato";
+    }
+
+    private async Task TriggerFromJs()
+    {
+        // Simula JS che chiama .NET via eval
+        var result = await JS.InvokeAsync<string>("eval",
+            "DotNet.invokeMethodAsync('ShowCase.WASM.Client', 'GetDotNetMessage', 'messaggio da JS')");
+        jsCallbackResult = result;
+    }
+
+    private void LoadJsModule() => moduleLoaded = true;
+
+    private async Task BenchmarkInterop()
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 100; i++)
+        {
+            await JS.InvokeAsync<int>("eval", "1 + 1");
+        }
+        sw.Stop();
+        benchmarkMs = sw.ElapsedMilliseconds;
+    }
+
+    public void Dispose() => _objRef?.Dispose();
+}

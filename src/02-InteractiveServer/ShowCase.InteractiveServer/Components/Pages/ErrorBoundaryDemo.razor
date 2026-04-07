@@ -1,0 +1,57 @@
+@page "/error-boundary"
+@rendermode InteractiveServer
+
+<PageTitle>Error Boundary</PageTitle>
+
+<h1>Error Boundary</h1>
+
+<div class="info-box">
+    <code>&lt;ErrorBoundary&gt;</code> cattura le eccezioni nei componenti figli e mostra
+    un'UI di fallback invece di far crashare l'intera pagina.
+</div>
+
+<ShowCaseCard Title="ErrorBoundary con recupero automatico">
+    <ErrorBoundary @ref="boundary">
+        <ChildContent>
+            <BuggyComponent ShouldThrow="@shouldThrow" />
+        </ChildContent>
+        <ErrorContent Context="ex">
+            <div style="background:#f8d7da; border:1px solid #f5c2c7; padding:1rem; border-radius:4px;">
+                <strong>Errore catturato dall'ErrorBoundary:</strong><br/>
+                <code>@ex.Message</code><br/><br/>
+                <button class="btn btn-primary" @onclick="Recover">Recupera</button>
+            </div>
+        </ErrorContent>
+    </ErrorBoundary>
+
+    <div style="margin-top:1rem">
+        <button class="btn btn-danger" @onclick="TriggerError">Lancia eccezione</button>
+    </div>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Come funziona">
+    <pre>&lt;ErrorBoundary&gt;
+    &lt;ChildContent&gt;
+        &lt;MyComponent /&gt;      &lt;!-- Se lancia eccezione... --&gt;
+    &lt;/ChildContent&gt;
+    &lt;ErrorContent Context="ex"&gt;
+        &lt;p&gt;Errore: @@ex.Message&lt;/p&gt;  &lt;!-- ...mostra questo --&gt;
+        &lt;button @@onclick="boundary.Recover"&gt;Riprova&lt;/button&gt;
+    &lt;/ErrorContent&gt;
+&lt;/ErrorBoundary&gt;
+
+// boundary.Recover() reimposta l'ErrorBoundary al suo stato iniziale</pre>
+</ShowCaseCard>
+
+@code {
+    private ErrorBoundary? boundary;
+    private bool shouldThrow;
+
+    private void TriggerError() => shouldThrow = true;
+
+    private void Recover()
+    {
+        shouldThrow = false;
+        boundary?.Recover();
+    }
+}

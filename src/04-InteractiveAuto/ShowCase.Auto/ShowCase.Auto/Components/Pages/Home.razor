@@ -1,0 +1,66 @@
+@page "/"
+
+<PageTitle>Interactive Auto — ShowCase</PageTitle>
+
+<h1>Interactive Auto</h1>
+<p>
+    La modalità <strong>Auto</strong> combina il meglio di Server e WebAssembly.
+    Al primo caricamento usa Interactive Server (immediato), poi scarica WASM in background
+    e alle visite successive usa WebAssembly (nessuna connessione server necessaria).
+</p>
+
+<div class="info-box">
+    <strong>Render Mode:</strong> <code>@@rendermode InteractiveAuto</code>.
+    Blazor sceglie automaticamente Server o WASM in base a cosa è già disponibile nel browser.
+</div>
+
+<h2>Timeline della prima visita</h2>
+<div class="timeline">
+    <div class="timeline-item">
+        <strong>1. Request iniziale</strong> — Il server invia HTML prerenderizzato (SSR).
+    </div>
+    <div class="timeline-item">
+        <strong>2. Idratazione Server</strong> — Blazor stabilisce una connessione SignalR.
+        Il componente diventa interattivo immediatamente.
+    </div>
+    <div class="timeline-item">
+        <strong>3. Download WASM (background)</strong> — Il runtime .NET WASM viene scaricato
+        silenziosamente. L'utente non percepisce nulla.
+    </div>
+    <div class="timeline-item">
+        <strong>4. Visite successive</strong> — Il runtime WASM è in cache. Blazor usa direttamente
+        WebAssembly (nessun WebSocket necessario).
+    </div>
+</div>
+
+<h2>Funzionalità dimostrate</h2>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-top:1rem;">
+    <ShowCaseCard Title="Transizione Modalità" RenderModeBadge="Auto" BadgeColor="warning">
+        Visualizza in tempo reale se il componente usa Server o WASM.
+        <br/><a href="/auto-mode-demo">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Persistent State" RenderModeBadge="Auto" BadgeColor="warning">
+        <code>PersistentComponentState</code>: trasferisce dati da prerender a WASM senza refetch.
+        <br/><a href="/persistent-state">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Hybrid Rendering" RenderModeBadge="Auto" BadgeColor="warning">
+        Componenti Static SSR e Auto nella stessa pagina.
+        <br/><a href="/hybrid-rendering">→ Demo</a>
+    </ShowCaseCard>
+</div>
+
+<h2>Vincoli di Interactive Auto</h2>
+<pre>// I servizi devono essere registrati SIA sul server SIA nel client:
+
+// Program.cs (server host):
+builder.Services.AddScoped&lt;IMyService, ServerMyService&gt;();
+
+// Program.cs (client WASM):
+builder.Services.AddScoped&lt;IMyService, ClientMyService&gt;();
+
+// NON usare in componenti Auto:
+// - IHttpContextAccessor  (null dopo il prerendering)
+// - HttpContext            (non disponibile in WASM)
+// - Servizi non serializzabili tra Server e WASM</pre>

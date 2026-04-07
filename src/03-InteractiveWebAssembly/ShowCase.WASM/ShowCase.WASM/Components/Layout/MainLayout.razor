@@ -1,0 +1,26 @@
+@inherits LayoutComponentBase
+
+<div class="layout-wrapper">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Interactive WASM</h2>
+            <span class="render-mode-badge render-mode-wasm">WASM</span>
+        </div>
+        <ul class="nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/wasm-counter">Counter & State</a></li>
+            <li><a href="/local-storage">Local Storage</a></li>
+            <li><a href="/browser-apis">Browser APIs</a></li>
+            <li><a href="/js-interop-wasm">JS Interop WASM</a></li>
+            <li><a href="/client-validation">Client Validation</a></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Errore non gestito. <a href="." class="reload">Ricarica</a>
+    <span class="dismiss">×</span>
+</div>

@@ -1,0 +1,117 @@
+@page "/js-interop"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<PageTitle>JS Interop</PageTitle>
+
+<h1>JS Interop</h1>
+
+<div class="info-box">
+    <code>IJSRuntime</code> permette di chiamare JavaScript da C# e viceversa.
+    In Interactive Server, le chiamate JS passano comunque attraverso il WebSocket SignalR.
+</div>
+
+<ShowCaseCard Title="C# → JavaScript: InvokeAsync">
+    <div class="btn-row">
+        <button class="btn btn-primary" @onclick="ShowAlert">alert()</button>
+        <button class="btn btn-primary" @onclick="GetWindowWidth">window.innerWidth</button>
+        <button class="btn btn-primary" @onclick="ScrollToTop">scrollTo(0,0)</button>
+        <button class="btn btn-primary" @onclick="CopyToClipboard">Copy to Clipboard</button>
+    </div>
+    @if (!string.IsNullOrEmpty(jsResult))
+    {
+        <p style="margin-top:0.75rem">Risultato JS: <code>@jsResult</code></p>
+    }
+</ShowCaseCard>
+
+<ShowCaseCard Title="C# → JS: InvokeVoidAsync vs InvokeAsync">
+    <pre>// InvokeVoidAsync: non ritorna valore
+await JS.InvokeVoidAsync("alert", "Ciao!");
+await JS.InvokeVoidAsync("console.log", "Debug");
+await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+
+// InvokeAsync&lt;T&gt;: ritorna un valore tipizzato
+var width = await JS.InvokeAsync&lt;int&gt;("eval", "window.innerWidth");
+var title = await JS.InvokeAsync&lt;string&gt;("eval", "document.title");</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Riferimento a elemento DOM: ElementReference">
+    <input @ref="inputRef" type="text" placeholder="Click 'Focus' per focalizzarmi" />
+    <button class="btn btn-primary" style="margin-top:0.5rem" @onclick="FocusInput">Focus</button>
+    <pre>private ElementReference inputRef;
+
+await JS.InvokeVoidAsync("focusElement", inputRef);
+// In JS: function focusElement(el) &#123; el.focus(); &#125;</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="JS → C#: DotNetObjectReference">
+    <p>JavaScript può richiamare metodi C# marcati con <code>[JSInvokable]</code>:</p>
+    <button class="btn btn-primary" @onclick="RegisterCallback">Registra callback JS</button>
+    @if (callbackMessage is not null)
+    {
+        <p style="margin-top:0.5rem; color:#198754">JS ha chiamato C#: <strong>@callbackMessage</strong></p>
+    }
+    <pre>// C#:
+var objRef = DotNetObjectReference.Create(this);
+await JS.InvokeVoidAsync("registerCallback", objRef);
+
+[JSInvokable]
+public void OnJsCallback(string msg) => callbackMessage = msg;
+
+// JavaScript:
+// function registerCallback(dotnetObj) &#123;
+//   setTimeout(() =&gt; dotnetObj.invokeMethodAsync('OnJsCallback', 'Ciao da JS!'), 1000);
+// &#125;</pre>
+</ShowCaseCard>
+
+@code {
+    private string? jsResult;
+    private string? callbackMessage;
+    private ElementReference inputRef;
+
+    private async Task ShowAlert()
+    {
+        await JS.InvokeVoidAsync("alert", "Ciao da Blazor Server! (via SignalR→JS)");
+        jsResult = "alert() eseguito";
+    }
+
+    private async Task GetWindowWidth()
+    {
+        var width = await JS.InvokeAsync<int>("eval", "window.innerWidth");
+        jsResult = $"window.innerWidth = {width}px";
+    }
+
+    private async Task ScrollToTop()
+    {
+        await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+        jsResult = "scrollTo(0,0) eseguito";
+    }
+
+    private async Task CopyToClipboard()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", "Testo copiato da Blazor!");
+        jsResult = "Testo copiato negli appunti";
+    }
+
+    private async Task FocusInput()
+    {
+        await JS.InvokeVoidAsync("eval",
+            "document.querySelectorAll('input[type=text]')[0]?.focus()");
+        jsResult = "focus() su input";
+    }
+
+    private async Task RegisterCallback()
+    {
+        var objRef = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("eval",
+            $"setTimeout(() => {{ console.log('callback registered'); }}, 100)");
+        callbackMessage = "Callback registrato (demo semplificata)";
+    }
+
+    [JSInvokable]
+    public void OnJsCallback(string msg)
+    {
+        callbackMessage = msg;
+        InvokeAsync(StateHasChanged);
+    }
+}

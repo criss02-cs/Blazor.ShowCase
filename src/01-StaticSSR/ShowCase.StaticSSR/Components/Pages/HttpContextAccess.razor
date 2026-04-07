@@ -1,0 +1,78 @@
+@page "/http-context"
+@inject IHttpContextAccessor HttpContextAccessor
+
+<PageTitle>HttpContext Access</PageTitle>
+
+<h1>HttpContext Access</h1>
+
+<div class="info-box">
+    <code>IHttpContextAccessor</code> è disponibile <strong>solo in Static SSR</strong>.
+    In modalità interattiva (Server/WASM) <code>HttpContext</code> è <code>null</code> dopo il prerendering.
+</div>
+
+@{
+    var ctx = HttpContextAccessor.HttpContext;
+}
+
+@if (ctx is not null)
+{
+    <ShowCaseCard Title="Request Info">
+        <table>
+            <tr><th>Proprietà</th><th>Valore</th></tr>
+            <tr><td>Method</td><td>@ctx.Request.Method</td></tr>
+            <tr><td>Path</td><td>@ctx.Request.Path</td></tr>
+            <tr><td>Query</td><td>@ctx.Request.QueryString</td></tr>
+            <tr><td>Protocol</td><td>@ctx.Request.Protocol</td></tr>
+            <tr><td>Is HTTPS</td><td>@ctx.Request.IsHttps</td></tr>
+            <tr><td>Host</td><td>@ctx.Request.Host</td></tr>
+            <tr><td>Remote IP</td><td>@ctx.Connection.RemoteIpAddress</td></tr>
+        </table>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Request Headers">
+        <table>
+            <tr><th>Header</th><th>Valore</th></tr>
+            @foreach (var header in ctx.Request.Headers.Take(8))
+            {
+                <tr><td>@header.Key</td><td style="word-break:break-all; font-size:0.8rem">@header.Value</td></tr>
+            }
+        </table>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="User Agent">
+        <code>@ctx.Request.Headers.UserAgent</code>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Test con Query String">
+        <p>Aggiungi parametri all'URL per vederli qui:</p>
+        <a href="/http-context?nome=Mario&eta=30">→ /http-context?nome=Mario&eta=30</a>
+        <br/><br/>
+        @if (ctx.Request.Query.Any())
+        {
+            <table>
+                <tr><th>Chiave</th><th>Valore</th></tr>
+                @foreach (var param in ctx.Request.Query)
+                {
+                    <tr><td>@param.Key</td><td>@param.Value</td></tr>
+                }
+            </table>
+        }
+    </ShowCaseCard>
+}
+else
+{
+    <p>HttpContext non disponibile (stai usando un render mode interattivo).</p>
+}
+
+<ShowCaseCard Title="Perché solo SSR?">
+    <pre>// In Interactive Server/WASM, dopo il prerendering:
+// HttpContext è null (non c'è una richiesta HTTP in corso)
+// Usa invece servizi iniettati o NavigationManager
+
+// CORRETTO in SSR:
+@@inject IHttpContextAccessor HttpContextAccessor
+var ctx = HttpContextAccessor.HttpContext; // ✅ disponibile
+
+// SBAGLIATO in Interactive:
+// HttpContext.Request.Headers  // ❌ NullReferenceException</pre>
+</ShowCaseCard>

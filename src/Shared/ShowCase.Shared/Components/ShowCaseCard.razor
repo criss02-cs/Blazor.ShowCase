@@ -1,0 +1,26 @@
+@namespace ShowCase.Shared.Components
+
+<div class="showcase-card">
+    <div class="showcase-card-header">
+        <h3>@Title</h3>
+        @if (!string.IsNullOrEmpty(RenderModeBadge))
+        {
+            <span class="badge badge-@BadgeColor">@RenderModeBadge</span>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <p class="showcase-card-description">@Description</p>
+    }
+    <div class="showcase-card-body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? RenderModeBadge { get; set; }
+    [Parameter] public string BadgeColor { get; set; } = "primary";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

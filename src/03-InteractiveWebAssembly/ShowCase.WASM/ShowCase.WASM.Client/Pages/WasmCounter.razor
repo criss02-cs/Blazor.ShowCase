@@ -1,0 +1,60 @@
+@page "/wasm-counter"
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Counter WASM</PageTitle>
+
+<h1>Counter — Stato Client-Side</h1>
+
+<div class="info-box">
+    Tutto il codice viene eseguito <strong>nel browser</strong> tramite WebAssembly.
+    Apri i DevTools → Network: nessuna richiesta viene inviata al server quando clicchi.
+</div>
+
+<ShowCaseCard Title="Counter puro WASM">
+    <div class="counter-display">@count</div>
+    <div class="btn-row">
+        <button class="btn btn-primary" @onclick="Increment">+1</button>
+        <button class="btn btn-primary" @onclick="() => count += 10">+10</button>
+        <button class="btn btn-danger"  @onclick="() => count = 0">Reset</button>
+    </div>
+    <p style="margin-top:0.75rem; color:#666; font-size:0.85rem">
+        Click totali: @clicks | Aggiornato: @lastUpdate.ToString("HH:mm:ss.fff")
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Binding bidirezionale in WASM">
+    <div class="form-group">
+        <label>Valore diretto (@@bind):</label>
+        <input type="number" @bind="count" />
+    </div>
+    <p>Il binding aggiorna il counter sopra istantaneamente (onChange).</p>
+    <pre>// @@bind = @@value + @@onchange (aggiorna a ogni blur)
+// @@bind:event="oninput" = aggiorna a ogni tasto
+
+&lt;input @@bind="count" /&gt;               // onChange
+&lt;input @@bind="count" @@bind:event="oninput" /&gt; // onInput (live)</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Perché WASM è diverso da Server">
+    <table>
+        <tr><th></th><th>Interactive Server</th><th>Interactive WASM</th></tr>
+        <tr><td>Dove gira C#</td><td>Server</td><td>Browser (WASM)</td></tr>
+        <tr><td>Latenza click</td><td>~50-150ms (rete)</td><td>~0ms (locale)</td></tr>
+        <tr><td>Primo caricamento</td><td>Veloce</td><td>Lento (download runtime)</td></tr>
+        <tr><td>Stato se tab chiusa</td><td>Perso</td><td>Perso (a meno di localStorage)</td></tr>
+        <tr><td>Offline</td><td>Non funziona</td><td>Funziona (PWA)</td></tr>
+    </table>
+</ShowCaseCard>
+
+@code {
+    private int count;
+    private int clicks;
+    private DateTime lastUpdate = DateTime.Now;
+
+    private void Increment()
+    {
+        count++;
+        clicks++;
+        lastUpdate = DateTime.Now;
+    }
+}

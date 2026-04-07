@@ -1,0 +1,127 @@
+@page "/connectivity"
+@inject IConnectivity ConnectivityApi
+@implements IDisposable
+
+<PageTitle>Connectivity</PageTitle>
+
+<h1>Connectivity</h1>
+
+<div class="info-box">
+    <code>IConnectivity</code> espone lo stato della rete con eventi nativi.
+    Gli eventi <code>ConnectivityChanged</code> aggiornano il componente in tempo reale
+    senza polling, senza JS, senza WebSocket.
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Stato connessione corrente</h3><span class="badge-native">Live</span></div>
+    <div class="showcase-card-body">
+        <p style="font-size:1.2rem">
+            Stato:
+            <strong style="color:@(isConnected ? "#198754" : "#dc3545")">
+                @(isConnected ? "✅ Connesso" : "❌ Non connesso")
+            </strong>
+        </p>
+        <p>Profili di rete attivi:</p>
+        <ul>
+            @foreach (var profile in ConnectivityApi.ConnectionProfiles)
+            {
+                <li><code>@profile</code></li>
+            }
+        </ul>
+        @if (!ConnectivityApi.ConnectionProfiles.Any())
+        {
+            <p style="color:#6c757d"><em>Nessun profilo attivo</em></p>
+        }
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Log eventi connettività</h3></div>
+    <div class="showcase-card-body">
+        <p style="font-size:0.85rem; color:#666">Attiva/disattiva la rete per vedere gli eventi:</p>
+        @if (!eventLog.Any())
+        {
+            <p style="color:#6c757d"><em>Nessun evento ancora — prova a disconnetterti dalla rete.</em></p>
+        }
+        else
+        {
+            <table>
+                <thead><tr><th>Orario</th><th>Accesso</th><th>Profili</th></tr></thead>
+                <tbody>
+                    @foreach (var entry in eventLog.TakeLast(8).Reverse())
+                    {
+                        <tr>
+                            <td>@entry.Time.ToString("HH:mm:ss")</td>
+                            <td style="color:@(entry.IsConnected ? "#198754" : "#dc3545")">
+                                @(entry.IsConnected ? "Connesso" : "Disconnesso")
+                            </td>
+                            <td>@string.Join(", ", entry.Profiles)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Implementazione</h3></div>
+    <div class="showcase-card-body">
+        <pre>@@inject IConnectivity ConnectivityApi
+@@implements IDisposable
+
+protected override void OnInitialized()
+&#123;
+    // Sottoscrivi l'evento nativo del sistema operativo
+    Connectivity.ConnectivityChanged += OnConnectivityChanged;
+&#125;
+
+private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
+&#123;
+    isConnected = e.NetworkAccess == NetworkAccess.Internet;
+    // InvokeAsync è necessario perché l'evento arriva su un thread nativo
+    InvokeAsync(StateHasChanged);
+&#125;
+
+public void Dispose()
+&#123;
+    // Sempre fare unsubscribe per evitare memory leak
+    Connectivity.ConnectivityChanged -= OnConnectivityChanged;
+&#125;</pre>
+    </div>
+</div>
+
+@code {
+    private bool isConnected;
+    private readonly List<ConnectivityEvent> eventLog = [];
+
+    protected override void OnInitialized()
+    {
+        isConnected = ConnectivityApi.NetworkAccess == NetworkAccess.Internet;
+        ConnectivityApi.ConnectivityChanged += OnConnectivityChanged;
+    }
+
+    private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
+    {
+        isConnected = e.NetworkAccess == NetworkAccess.Internet;
+        eventLog.Add(new ConnectivityEvent
+        {
+            Time = DateTime.Now,
+            IsConnected = isConnected,
+            Profiles = e.ConnectionProfiles.Select(p => p.ToString()).ToList()
+        });
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ConnectivityApi.ConnectivityChanged -= OnConnectivityChanged;
+    }
+
+    private class ConnectivityEvent
+    {
+        public DateTime Time { get; set; }
+        public bool IsConnected { get; set; }
+        public List<string> Profiles { get; set; } = [];
+    }
+}

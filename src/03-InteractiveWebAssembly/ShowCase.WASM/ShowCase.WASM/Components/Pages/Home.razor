@@ -1,0 +1,53 @@
+@page "/"
+
+<PageTitle>Interactive WASM — ShowCase</PageTitle>
+
+<h1>Interactive WebAssembly</h1>
+<p>Il runtime .NET viene scaricato nel browser e il codice C# viene eseguito <strong>completamente lato client</strong>. Nessun WebSocket, nessun server necessario per le interazioni.</p>
+
+<div class="info-box">
+    <strong>Render Mode:</strong> <code>@@rendermode InteractiveWebAssembly</code>.
+    I componenti WASM si trovano nel progetto <code>ShowCase.WASM.Client</code> e vengono eseguiti nel browser.
+</div>
+
+<h2>Funzionalità dimostrate</h2>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+    <ShowCaseCard Title="Counter & State" RenderModeBadge="WASM" BadgeColor="success">
+        Stato completamente client-side, nessuna comunicazione col server.
+        <br/><a href="/wasm-counter">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Local Storage" RenderModeBadge="WASM" BadgeColor="success">
+        Persistenza dati nel browser con <code>localStorage</code> via JSInterop.
+        <br/><a href="/local-storage">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Browser APIs" RenderModeBadge="WASM" BadgeColor="success">
+        Geolocation, Clipboard, Navigator, accesso diretto alle API del browser.
+        <br/><a href="/browser-apis">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="JS Interop WASM" RenderModeBadge="WASM" BadgeColor="success">
+        <code>[JSInvokable]</code>: JS chiama direttamente metodi .NET nel browser.
+        <br/><a href="/js-interop-wasm">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Client Validation" RenderModeBadge="WASM" BadgeColor="success">
+        Validazione DataAnnotations eseguita nel browser, zero latenza.
+        <br/><a href="/client-validation">→ Demo</a>
+    </ShowCaseCard>
+</div>
+
+<h2>Differenza chiave rispetto a Interactive Server</h2>
+<pre>// Interactive Server: ogni azione → WebSocket → Server → risposta
+// Interactive WASM:  ogni azione → direttamente nel browser (C# → WASM)
+
+// In WASM NON puoi usare:
+// - IHttpContextAccessor (non c'è un HttpContext)
+// - DbContext direttamente (no accesso DB dal browser)
+// - Servizi server-side (file system, email, etc.)
+
+// In WASM HAI accesso a:
+// - Tutte le API del browser via JSInterop
+// - localStorage, sessionStorage
+// - Geolocation, Clipboard, WebGL, Canvas, etc.</pre>

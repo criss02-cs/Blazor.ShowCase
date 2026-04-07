@@ -1,0 +1,105 @@
+@page "/client-validation"
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Client-Side Validation</PageTitle>
+
+<h1>Client-Side Validation</h1>
+
+<div class="info-box">
+    In WASM, la validazione <code>DataAnnotations</code> viene eseguita <strong>nel browser</strong>.
+    Zero latenza, zero round-trip al server.
+</div>
+
+<ShowCaseCard Title="Form con validazione DataAnnotations">
+    <EditForm Model="model" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label>Nome *</label>
+            <InputText @bind-Value="model.Name" />
+            <ValidationMessage For="() => model.Name" />
+        </div>
+
+        <div class="form-group">
+            <label>Email *</label>
+            <InputText @bind-Value="model.Email" />
+            <ValidationMessage For="() => model.Email" />
+        </div>
+
+        <div class="form-group">
+            <label>Età (18-99) *</label>
+            <InputNumber @bind-Value="model.Age" />
+            <ValidationMessage For="() => model.Age" />
+        </div>
+
+        <div class="form-group">
+            <label>Sito web</label>
+            <InputText @bind-Value="model.Website" />
+            <ValidationMessage For="() => model.Website" />
+        </div>
+
+        <div class="form-group">
+            <label>Accetta termini</label>
+            <InputCheckbox @bind-Value="model.AcceptsTerms" />
+            <ValidationMessage For="() => model.AcceptsTerms" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Invia</button>
+        @if (submitResult is not null)
+        {
+            <span style="margin-left:1rem; color:@submitColor">@submitResult</span>
+        }
+    </EditForm>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Validazione su modifica (live)">
+    <p>Con <code>@@oninput</code> e <code>EditContext</code> puoi validare campo per campo:</p>
+    <pre>// Approccio manuale con EditContext:
+var editContext = new EditContext(model);
+editContext.OnFieldChanged += (_, args) =>
+&#123;
+    editContext.Validate(); // ri-valida a ogni modifica
+    StateHasChanged();
+&#125;;</pre>
+</ShowCaseCard>
+
+@code {
+    private RegisterModel model = new();
+    private string? submitResult;
+    private string submitColor = "green";
+
+    private void HandleValidSubmit()
+    {
+        submitResult = "Form valido! In produzione qui si farebbe una chiamata HTTP al server.";
+        submitColor = "#198754";
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        submitResult = "Correggere i campi evidenziati.";
+        submitColor = "#dc3545";
+    }
+
+    private class RegisterModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Nome obbligatorio")]
+        [System.ComponentModel.DataAnnotations.MinLength(2, ErrorMessage = "Minimo 2 caratteri")]
+        public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email obbligatoria")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Email non valida")]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.Range(18, 99, ErrorMessage = "Età tra 18 e 99")]
+        public int Age { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Url(ErrorMessage = "URL non valido")]
+        public string? Website { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(typeof(bool), "true", "true",
+            ErrorMessage = "Devi accettare i termini")]
+        public bool AcceptsTerms { get; set; }
+    }
+}

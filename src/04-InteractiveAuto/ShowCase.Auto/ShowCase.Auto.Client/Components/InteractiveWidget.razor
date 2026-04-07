@@ -1,0 +1,18 @@
+@rendermode InteractiveAuto
+
+<div style="padding:0.5rem 0">
+    <p>Questo widget è interattivo (<code>InteractiveAuto</code>).</p>
+    <p>Clicks: <strong>@count</strong> | Orario click: @lastClick.ToString("HH:mm:ss.fff")</p>
+    <button class="btn btn-primary" @onclick="Click">Click me!</button>
+</div>
+
+@code {
+    private int count;
+    private DateTime lastClick = DateTime.Now;
+
+    private void Click()
+    {
+        count++;
+        lastClick = DateTime.Now;
+    }
+}

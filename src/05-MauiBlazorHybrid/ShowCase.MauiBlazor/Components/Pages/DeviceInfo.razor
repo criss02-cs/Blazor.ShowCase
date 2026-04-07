@@ -1,0 +1,72 @@
+@page "/device-info"
+@inject IDeviceInfo DeviceInfoApi
+@inject IDeviceDisplay DeviceDisplayApi
+@inject IBattery BatteryApi
+
+<PageTitle>Device Info</PageTitle>
+
+<h1>Device Info</h1>
+
+<div class="info-box">
+    <code>IDeviceInfo</code>, <code>IDeviceDisplay</code> e <code>IBattery</code> sono API MAUI Essentials
+    iniettate direttamente nel componente Razor tramite DI — nessun JS Interop necessario.
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Informazioni dispositivo</h3><span class="badge-native">Native API</span></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Proprietà</th><th>Valore</th></tr>
+            <tr><td>Modello</td><td>@DeviceInfoApi.Model</td></tr>
+            <tr><td>Produttore</td><td>@DeviceInfoApi.Manufacturer</td></tr>
+            <tr><td>Nome</td><td>@DeviceInfoApi.Name</td></tr>
+            <tr><td>OS versione</td><td>@DeviceInfoApi.VersionString</td></tr>
+            <tr><td>Piattaforma</td><td>@DeviceInfoApi.Platform</td></tr>
+            <tr><td>Tipo dispositivo</td><td>@DeviceInfoApi.DeviceType</td></tr>
+            <tr><td>Idioma</td><td>@DeviceInfoApi.Idiom</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Display</h3><span class="badge-native">Native API</span></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Proprietà</th><th>Valore</th></tr>
+            <tr><td>Larghezza (pixel)</td><td>@DeviceDisplayApi.MainDisplayInfo.Width</td></tr>
+            <tr><td>Altezza (pixel)</td><td>@DeviceDisplayApi.MainDisplayInfo.Height</td></tr>
+            <tr><td>Densità</td><td>@DeviceDisplayApi.MainDisplayInfo.Density</td></tr>
+            <tr><td>Orientamento</td><td>@DeviceDisplayApi.MainDisplayInfo.Orientation</td></tr>
+            <tr><td>Rotazione</td><td>@DeviceDisplayApi.MainDisplayInfo.Rotation</td></tr>
+            <tr><td>Refresh rate (Hz)</td><td>@DeviceDisplayApi.MainDisplayInfo.RefreshRate</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Batteria</h3><span class="badge-native">Native API</span></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Proprietà</th><th>Valore</th></tr>
+            <tr><td>Livello</td><td>@((BatteryApi.ChargeLevel * 100).ToString("F0"))%</td></tr>
+            <tr><td>Stato</td><td>@BatteryApi.State</td></tr>
+            <tr><td>Fonte energia</td><td>@BatteryApi.PowerSource</td></tr>
+            <tr><td>Energy saver</td><td>@BatteryApi.EnergySaverStatus</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Come funziona — confronto con JS</h3></div>
+    <div class="showcase-card-body">
+        <pre>// In Blazor Hybrid: API native, nessun JS
+@@inject IDeviceInfo DeviceInfo
+var model = DeviceInfo.Model; // "iPhone 15", "Pixel 8", ...
+
+// In Blazor WASM: serve JS Interop
+var ua = await JS.InvokeAsync&lt;string&gt;("eval", "navigator.userAgent");
+// → stringa grezza, parsing manuale
+
+// Vantaggio Hybrid: tipizzazione forte, nessuna stringa magica JS</pre>
+    </div>
+</div>

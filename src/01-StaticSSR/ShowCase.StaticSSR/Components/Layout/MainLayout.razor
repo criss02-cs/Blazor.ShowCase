@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+<div class="layout-wrapper">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Static SSR</h2>
+            <span class="render-mode-badge render-mode-ssr">SSR</span>
+        </div>
+        <ul class="nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/streaming-rendering">Streaming Rendering</a></li>
+            <li><a href="/form-handling">Form Handling</a></li>
+            <li><a href="/route-parameters">Route Parameters</a></li>
+            <li><a href="/http-context">HttpContext Access</a></li>
+            <li><a href="/enhanced-navigation">Enhanced Navigation</a></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        @Body
+    </main>
+</div>

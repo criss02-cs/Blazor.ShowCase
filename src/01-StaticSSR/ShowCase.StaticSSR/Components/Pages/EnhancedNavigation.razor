@@ -1,0 +1,52 @@
+@page "/enhanced-navigation"
+@inject NavigationManager Nav
+
+<PageTitle>Enhanced Navigation</PageTitle>
+
+<h1>Enhanced Navigation</h1>
+
+<div class="info-box">
+    Blazor 8+ enhanced navigation intercetta i click sui link e aggiorna solo il
+    <code>&lt;body&gt;</code> tramite fetch, senza full page reload — anche in Static SSR puro.
+    Abilitato di default. Disabilitabile con <code>data-enhance-nav="false"</code>.
+</div>
+
+<ShowCaseCard Title="Come funziona">
+    <p>Con enhanced navigation, navigare tra queste pagine <strong>non fa reload completo</strong>:</p>
+    <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/streaming-rendering">Streaming Rendering</a></li>
+        <li><a href="/form-handling">Form Handling</a></li>
+        <li><a href="/route-parameters/1">Route Parameters</a></li>
+    </ul>
+    <p>Apri i DevTools → Network: vedrai richieste <code>fetch</code> invece di navigazioni classiche.</p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Disabilitare enhanced navigation su un link">
+    <pre>&lt;!-- Forza full page reload per un link specifico --&gt;
+&lt;a href="/http-context" data-enhance-nav="false"&gt;
+    Link con reload completo
+&lt;/a&gt;</pre>
+    <a href="/http-context" data-enhance-nav="false" class="btn btn-primary" style="font-size:0.85rem">
+        → HttpContext (con reload)
+    </a>
+</ShowCaseCard>
+
+<ShowCaseCard Title="NavigationManager in SSR">
+    <p>URL corrente: <code>@Nav.Uri</code></p>
+    <p>Base URL: <code>@Nav.BaseUri</code></p>
+    <pre>// NavigationManager.NavigateTo funziona anche in SSR
+// ma esegue un redirect HTTP (non client-side)
+Nav.NavigateTo("/altra-pagina");
+
+// Per forzare reload:
+Nav.NavigateTo("/altra-pagina", forceLoad: true);</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Enhanced Form Submit">
+    <p>Con <code>Enhance="true"</code> su <code>EditForm</code>, anche i POST vengono intercettati
+    e aggiornano solo la parte di DOM interessata:</p>
+    <pre>&lt;EditForm ... Enhance="true" method="post"&gt;
+    ...
+&lt;/EditForm&gt;</pre>
+</ShowCaseCard>

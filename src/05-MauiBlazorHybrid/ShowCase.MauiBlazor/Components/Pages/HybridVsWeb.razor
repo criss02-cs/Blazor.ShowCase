@@ -1,0 +1,184 @@
+@page "/hybrid-vs-web"
+
+<PageTitle>Hybrid vs Web</PageTitle>
+
+<h1>Blazor Hybrid vs Render Mode Web</h1>
+
+<div class="info-box">
+    Blazor Hybrid <strong>non è un render mode</strong> — è un modello di hosting completamente diverso.
+    I componenti Razor sono identici, ma l'ambiente di esecuzione è radicalmente differente.
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Tabella comparativa</h3></div>
+    <div class="showcase-card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Static SSR</th>
+                    <th>Interactive Server</th>
+                    <th>Interactive WASM</th>
+                    <th>Interactive Auto</th>
+                    <th style="background:#ede7f6"><strong>MAUI Hybrid</strong></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Dove gira C#</strong></td>
+                    <td>Server</td>
+                    <td>Server</td>
+                    <td>Browser (WASM)</td>
+                    <td>Server→Browser</td>
+                    <td style="background:#ede7f6"><strong>App nativa</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Richiede browser</strong></td>
+                    <td>Sì</td>
+                    <td>Sì</td>
+                    <td>Sì</td>
+                    <td>Sì</td>
+                    <td style="background:#ede7f6"><strong>No</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Richiede server</strong></td>
+                    <td>Sì</td>
+                    <td>Sì</td>
+                    <td>No</td>
+                    <td>Inizialmente</td>
+                    <td style="background:#ede7f6"><strong>No</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>WebSocket</strong></td>
+                    <td>No</td>
+                    <td>Sì (SignalR)</td>
+                    <td>No</td>
+                    <td>Inizialmente</td>
+                    <td style="background:#ede7f6"><strong>No</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Offline</strong></td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>Sì (PWA)</td>
+                    <td>Parziale</td>
+                    <td style="background:#ede7f6"><strong>Sì (sempre)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>API native</strong></td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>Solo via JS</td>
+                    <td>Solo via JS</td>
+                    <td style="background:#ede7f6"><strong>Sì (DI diretta)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>File system</strong></td>
+                    <td>No</td>
+                    <td>Solo server</td>
+                    <td>Solo via JS</td>
+                    <td>Solo via JS</td>
+                    <td style="background:#ede7f6"><strong>Sì (nativo)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>GPS</strong></td>
+                    <td>No</td>
+                    <td>No</td>
+                    <td>Via JS (browser)</td>
+                    <td>Via JS (browser)</td>
+                    <td style="background:#ede7f6"><strong>Sì (OS nativo)</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Distribuzione</strong></td>
+                    <td>Web server</td>
+                    <td>Web server</td>
+                    <td>Web server</td>
+                    <td>Web server</td>
+                    <td style="background:#ede7f6"><strong>Store / sideload</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Target</strong></td>
+                    <td>Browser</td>
+                    <td>Browser</td>
+                    <td>Browser</td>
+                    <td>Browser</td>
+                    <td style="background:#ede7f6"><strong>iOS/Android/macOS/Win</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Architettura BlazorWebView</h3></div>
+    <div class="showcase-card-body">
+        <pre>┌─────────────────────────────────────────────┐
+│               App MAUI nativa               │
+│                                             │
+│  ┌──────────────────────────────────────┐   │
+│  │         BlazorWebView (controllo)    │   │
+│  │                                      │   │
+│  │  ┌────────────────────────────────┐  │   │
+│  │  │    Componenti Razor (.razor)   │  │   │
+│  │  │  (stesso codice del progetto   │  │   │
+│  │  │   web, riusabile al 100%)      │  │   │
+│  │  └────────────────────────────────┘  │   │
+│  │                                      │   │
+│  │  Motore: WKWebView (iOS/macOS)       │   │
+│  │          WebView2  (Windows)         │   │
+│  │          Chromium  (Android)         │   │
+│  └──────────────────────────────────────┘   │
+│                                             │
+│  ┌──────────────────────────────────────┐   │
+│  │   Servizi MAUI Essentials (nativo)   │   │
+│  │   IGeolocation, IConnectivity, ...   │   │
+│  └──────────────────────────────────────┘   │
+└─────────────────────────────────────────────┘</pre>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Quando scegliere Blazor Hybrid</h3></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Scenario</th><th>Scelta consigliata</th></tr>
+            <tr><td>App mobile su store (iOS / Android)</td><td>✅ MAUI Hybrid</td></tr>
+            <tr><td>App desktop distribuita (macOS / Windows)</td><td>✅ MAUI Hybrid</td></tr>
+            <tr><td>Accesso GPS / fotocamera / sensori nativi</td><td>✅ MAUI Hybrid</td></tr>
+            <tr><td>Funzionamento offline garantito</td><td>✅ MAUI Hybrid</td></tr>
+            <tr><td>Riuso di componenti Razor già esistenti</td><td>✅ MAUI Hybrid (SharedLib)</td></tr>
+            <tr><td>SaaS web accessibile da browser</td><td>❌ Usa render mode web</td></tr>
+            <tr><td>SEO importante</td><td>❌ Usa Static SSR</td></tr>
+            <tr><td>Aggiornamenti frequenti senza publish su store</td><td>❌ Usa web</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Riutilizzo codice: Shared Library</h3></div>
+    <div class="showcase-card-body">
+        <p>
+            Il pattern più potente di Blazor Hybrid è condividere componenti Razor tra
+            l'app MAUI e le web app tramite una <strong>Razor Class Library</strong>:
+        </p>
+        <pre>// Struttura consigliata per massimo riuso:
+MyApp.Shared/          ← Razor Class Library
+  ├── Components/       ← componenti Razor condivisi
+  ├── Models/           ← modelli dati
+  └── Services/         ← interfacce servizi
+
+MyApp.Web/             ← Blazor Web App (browser)
+  └── Services/         ← implementazioni web (HttpClient, etc.)
+
+MyApp.Maui/            ← MAUI Blazor Hybrid (app nativa)
+  └── Services/         ← implementazioni native (Geolocation, etc.)
+
+// Il componente Razor è identico in entrambi i progetti:
+@@inject IGeolocation Geolocation  // ← stessa interfaccia
+// Web: implementata via JS Interop
+// MAUI: implementata via MAUI Essentials</pre>
+        <p style="font-size:0.85rem; color:#666; margin-top:0.5rem">
+            In questo ShowCase, <code>ShowCase.Shared</code> è referenziata anche da questo progetto MAUI.
+        </p>
+    </div>
+</div>

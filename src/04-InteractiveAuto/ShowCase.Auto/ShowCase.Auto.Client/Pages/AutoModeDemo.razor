@@ -1,0 +1,95 @@
+@page "/auto-mode-demo"
+@rendermode InteractiveAuto
+@inject IJSRuntime JS
+
+<PageTitle>Auto Mode Demo</PageTitle>
+
+<h1>Transizione Server → WebAssembly</h1>
+
+<div class="info-box">
+    Questo componente usa <code>@@rendermode InteractiveAuto</code>.
+    La prima visita usa SignalR (Server). Le visite successive useranno WebAssembly.
+</div>
+
+<ShowCaseCard Title="Modalità corrente">
+    <p style="font-size:1.1rem">
+        Stai usando:
+        <strong style="color:@modeColor">@currentMode</strong>
+    </p>
+    <p style="color:#666; font-size:0.85rem">@modeDescription</p>
+    <button class="btn btn-primary" @onclick="RefreshMode" style="margin-top:0.5rem">
+        Aggiorna rilevamento
+    </button>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Counter interattivo (funziona in entrambe le modalità)">
+    <p>Clicks: <strong>@count</strong></p>
+    <button class="btn btn-primary" @onclick="() => count++">+1</button>
+    <p style="font-size:0.85rem; color:#666; margin-top:0.5rem">
+        In modalità Server ogni click → WebSocket → Server.
+        In modalità WASM ogni click → direttamente nel browser.
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Come rilevare la modalità da codice">
+    <pre>// Metodo 1: OperatingSystem.IsBrowser()
+if (OperatingSystem.IsBrowser())
+    Console.WriteLine("Siamo in WASM");
+
+// Metodo 2: ComponentBase.RendererInfo (Blazor 8+)
+// RendererInfo.Name == "WebAssembly" | "Server" | "Static"
+
+// Metodo 3: IJSRuntime type
+if (JS is IJSInProcessRuntime)
+    // WebAssembly (sincrono)
+else
+    // Server (asincrono via WebSocket)</pre>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Come forzare il download WASM">
+    <pre>// Per pre-scaricare il runtime WASM senza aspettare la prima visita,
+// aggiungi nel layout host:
+&lt;script src="_framework/blazor.web.js"&gt;&lt;/script&gt;
+
+// Oppure usa la modalità "warm-up" nel Program.cs
+// visitando una pagina Auto nascosta al caricamento</pre>
+</ShowCaseCard>
+
+@code {
+    private int count;
+    private string currentMode = "Rilevamento...";
+    private string modeDescription = string.Empty;
+    private string modeColor = "#666";
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) DetectMode();
+    }
+
+    private void RefreshMode() => DetectMode();
+
+    private void DetectMode()
+    {
+        if (OperatingSystem.IsBrowser())
+        {
+            currentMode = "WebAssembly (WASM)";
+            modeColor = "#2e7d32";
+            modeDescription = "Il runtime .NET è in esecuzione nel browser. " +
+                "Nessuna connessione SignalR attiva per questo componente.";
+        }
+        else if (JS is IJSInProcessRuntime)
+        {
+            currentMode = "In-Process (probabile WASM)";
+            modeColor = "#2e7d32";
+            modeDescription = "IJSRuntime è sincrono — indica esecuzione WASM.";
+        }
+        else
+        {
+            currentMode = "Interactive Server (SignalR)";
+            modeColor = "#6a1b9a";
+            modeDescription = "Il componente usa un circuito SignalR. " +
+                "Il WASM è ancora in download o non disponibile.";
+        }
+        StateHasChanged();
+    }
+}

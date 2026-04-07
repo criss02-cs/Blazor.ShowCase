@@ -1,0 +1,164 @@
+@page "/file-system"
+@inject IFileSystem FileSystemApi
+
+<PageTitle>File System</PageTitle>
+
+<h1>File System</h1>
+
+<div class="info-box">
+    <code>IFileSystem</code> espone le directory sandbox dell'app in modo cross-platform.
+    <code>AppDataDirectory</code> è persistente, <code>CacheDirectory</code> può essere ripulita dal sistema.
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Directory dell'app</h3><span class="badge-native">Native FS</span></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Directory</th><th>Path</th><th>Descrizione</th></tr>
+            <tr>
+                <td><code>AppDataDirectory</code></td>
+                <td style="font-size:0.75rem; word-break:break-all">@FileSystemApi.AppDataDirectory</td>
+                <td>Dati persistenti dell'app</td>
+            </tr>
+            <tr>
+                <td><code>CacheDirectory</code></td>
+                <td style="font-size:0.75rem; word-break:break-all">@FileSystemApi.CacheDirectory</td>
+                <td>Cache (può essere svuotata dall'OS)</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Scrivi e leggi un file</h3></div>
+    <div class="showcase-card-body">
+        <div class="form-group">
+            <label>Contenuto da salvare:</label>
+            <input @bind="textToSave" placeholder="Scrivi qualcosa..." />
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-primary" @onclick="SaveFile">Salva file</button>
+            <button class="btn btn-primary" @onclick="ReadFile">Leggi file</button>
+            <button class="btn btn-danger"  @onclick="DeleteFile">Elimina file</button>
+        </div>
+        @if (statusMessage is not null)
+        {
+            <p style="margin-top:0.75rem; color:@statusColor">@statusMessage</p>
+        }
+        @if (fileContent is not null)
+        {
+            <p style="margin-top:0.5rem">Contenuto letto: <strong>@fileContent</strong></p>
+        }
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>File inclusi nell'app (Bundle)</h3></div>
+    <div class="showcase-card-body">
+        <p>I file in <code>wwwroot/</code> sono accessibili via <code>FileSystem.OpenAppPackageFileAsync()</code>:</p>
+        <button class="btn btn-primary" @onclick="ReadBundledFile">Leggi css/app.css dal bundle</button>
+        @if (bundledContent is not null)
+        {
+            <p style="margin-top:0.5rem; font-size:0.8rem; color:#666">
+                Prime 100 caratteri: <code>@bundledContent[..Math.Min(100, bundledContent.Length)]...</code>
+            </p>
+        }
+        <pre>// File inclusi nel pacchetto app (wwwroot, raw assets)
+using var stream = await FileSystem.OpenAppPackageFileAsync("wwwroot/css/app.css");
+using var reader = new StreamReader(stream);
+var content = await reader.ReadToEndAsync();</pre>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Confronto piattaforme</h3></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Piattaforma</th><th>AppDataDirectory</th></tr>
+            <tr><td>Android</td><td>/data/data/com.app/files/</td></tr>
+            <tr><td>iOS / macOS</td><td>~/Library/Application Support/</td></tr>
+            <tr><td>Windows</td><td>%LOCALAPPDATA%\Packages\...\LocalState\</td></tr>
+        </table>
+        <p style="font-size:0.85rem; color:#666; margin-top:0.5rem">
+            MAUI astrae le differenze — il codice C# è identico su tutte le piattaforme.
+        </p>
+    </div>
+</div>
+
+@code {
+    private const string FileName = "showcase-demo.txt";
+    private string textToSave = string.Empty;
+    private string? fileContent;
+    private string? bundledContent;
+    private string? statusMessage;
+    private string statusColor = "#198754";
+
+    private async Task SaveFile()
+    {
+        try
+        {
+            var path = Path.Combine(FileSystemApi.AppDataDirectory, FileName);
+            await File.WriteAllTextAsync(path, textToSave);
+            statusMessage = $"Salvato in: {path}";
+            statusColor = "#198754";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Errore: {ex.Message}";
+            statusColor = "#dc3545";
+        }
+    }
+
+    private async Task ReadFile()
+    {
+        try
+        {
+            var path = Path.Combine(FileSystemApi.AppDataDirectory, FileName);
+            fileContent = await File.ReadAllTextAsync(path);
+            statusMessage = "File letto con successo.";
+            statusColor = "#198754";
+        }
+        catch (FileNotFoundException)
+        {
+            statusMessage = "File non trovato. Salvane uno prima.";
+            statusColor = "#e65100";
+            fileContent = null;
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Errore: {ex.Message}";
+            statusColor = "#dc3545";
+        }
+    }
+
+    private void DeleteFile()
+    {
+        try
+        {
+            var path = Path.Combine(FileSystemApi.AppDataDirectory, FileName);
+            File.Delete(path);
+            statusMessage = "File eliminato.";
+            statusColor = "#198754";
+            fileContent = null;
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Errore: {ex.Message}";
+            statusColor = "#dc3545";
+        }
+    }
+
+    private async Task ReadBundledFile()
+    {
+        try
+        {
+            await using var stream = await FileSystemApi.OpenAppPackageFileAsync("wwwroot/css/app.css");
+            using var reader = new StreamReader(stream);
+            bundledContent = await reader.ReadToEndAsync();
+        }
+        catch (Exception ex)
+        {
+            bundledContent = $"Errore: {ex.Message}";
+        }
+    }
+}

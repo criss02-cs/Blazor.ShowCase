@@ -1,0 +1,56 @@
+@page "/circuit-events"
+@rendermode InteractiveServer
+@inject CircuitEventTracker Tracker
+
+<PageTitle>Circuit Events</PageTitle>
+
+<h1>Circuit Events</h1>
+
+<div class="info-box">
+    Il <code>CircuitHandler</code> consente di reagire agli eventi del ciclo di vita
+    del circuito SignalR: connessione, disconnessione, riconnessione.
+</div>
+
+<ShowCaseCard Title="Stato del circuito corrente">
+    <table>
+        <tr><th>Evento</th><th>Orario</th></tr>
+        @foreach (var ev in Tracker.Events.TakeLast(10))
+        {
+            <tr>
+                <td>@ev.Name</td>
+                <td>@ev.Time.ToString("HH:mm:ss.fff")</td>
+            </tr>
+        }
+    </table>
+    <p style="color:#666; font-size:0.85rem; margin-top:0.5rem">
+        Prova a: disattivare la rete, ricaricare la pagina, aprire una nuova tab.
+    </p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Implementazione CircuitHandler">
+    <pre>// Registrazione in Program.cs:
+builder.Services.AddScoped&lt;CircuitEventTracker&gt;();
+builder.Services.AddScoped&lt;CircuitHandler, MyCircuitHandler&gt;();
+
+// Implementazione:
+public class MyCircuitHandler : CircuitHandler
+&#123;
+    public override Task OnConnectionUpAsync(Circuit circuit, CancellationToken ct)
+    &#123;
+        // Circuito connesso (prima connessione o riconnessione)
+        return Task.CompletedTask;
+    &#125;
+
+    public override Task OnConnectionDownAsync(Circuit circuit, CancellationToken ct)
+    &#123;
+        // Connessione persa (non necessariamente chiusa)
+        return Task.CompletedTask;
+    &#125;
+
+    public override Task OnCircuitClosedAsync(Circuit circuit, CancellationToken ct)
+    &#123;
+        // Circuito definitivamente chiuso (tab chiusa, timeout)
+        return Task.CompletedTask;
+    &#125;
+&#125;</pre>
+</ShowCaseCard>

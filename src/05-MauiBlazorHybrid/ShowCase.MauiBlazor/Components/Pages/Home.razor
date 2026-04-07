@@ -1,0 +1,102 @@
+@page "/"
+
+<PageTitle>MAUI Blazor — ShowCase</PageTitle>
+
+<h1>.NET MAUI Blazor Hybrid</h1>
+<p>
+    In questa modalità i componenti Razor girano <strong>nativamente nell'app MAUI</strong>,
+    all'interno di un controllo <code>BlazorWebView</code>.
+    Niente browser, niente WebSocket, niente WASM — il runtime .NET è quello dell'app stessa.
+</p>
+
+<div class="info-box">
+    <strong>Render Mode:</strong> Nessun <code>@@rendermode</code> — non esiste in Blazor Hybrid.
+    I componenti sono sempre interattivi e girano in-process con l'app MAUI.
+</div>
+
+<h2>Funzionalità dimostrate</h2>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>Device Info</h3>
+            <span class="badge-native">Native</span>
+        </div>
+        <div class="showcase-card-body">
+            Accesso a <code>IDeviceInfo</code>: modello, OS, versione, piattaforma.
+            <br/><a href="device-info">→ Demo</a>
+        </div>
+    </div>
+
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>Connectivity</h3>
+            <span class="badge-native">Native</span>
+        </div>
+        <div class="showcase-card-body">
+            <code>IConnectivity</code>: stato rete, tipo connessione, eventi live.
+            <br/><a href="connectivity">→ Demo</a>
+        </div>
+    </div>
+
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>Geolocation</h3>
+            <span class="badge-native">Native</span>
+        </div>
+        <div class="showcase-card-body">
+            <code>IGeolocation</code>: GPS nativo senza JS, con permessi OS.
+            <br/><a href="geolocation">→ Demo</a>
+        </div>
+    </div>
+
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>File System</h3>
+            <span class="badge-native">Native</span>
+        </div>
+        <div class="showcase-card-body">
+            <code>IFileSystem</code>: lettura/scrittura file nelle sandbox iOS/Android/macOS/Windows.
+            <br/><a href="file-system">→ Demo</a>
+        </div>
+    </div>
+
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>Preferences</h3>
+            <span class="badge-native">Native</span>
+        </div>
+        <div class="showcase-card-body">
+            <code>IPreferences</code>: key-value store nativo (NSUserDefaults / SharedPreferences).
+            <br/><a href="preferences">→ Demo</a>
+        </div>
+    </div>
+
+    <div class="showcase-card">
+        <div class="showcase-card-header">
+            <h3>Hybrid vs Web</h3>
+            <span class="badge-warning">Confronto</span>
+        </div>
+        <div class="showcase-card-body">
+            Differenze architetturali tra Blazor Hybrid e i 4 render mode web.
+            <br/><a href="hybrid-vs-web">→ Demo</a>
+        </div>
+    </div>
+</div>
+
+<h2>Come funziona BlazorWebView</h2>
+<pre>// MainPage.xaml — controllo MAUI nativo che ospita Blazor
+&lt;BlazorWebView HostPage="wwwroot/index.html"&gt;
+    &lt;BlazorWebView.RootComponents&gt;
+        &lt;RootComponent Selector="#app"
+                       ComponentType="{x:Type local:Components.Routes}" /&gt;
+    &lt;/BlazorWebView.RootComponents&gt;
+&lt;/BlazorWebView&gt;
+
+// MauiProgram.cs — registrazione servizi nativi tramite DI
+builder.Services.AddMauiBlazorWebView();
+builder.Services.AddSingleton&lt;IGeolocation&gt;(Geolocation.Default);
+builder.Services.AddSingleton&lt;IConnectivity&gt;(Connectivity.Current);
+
+// Componente Razor — inietta il servizio nativo come qualsiasi altro
+@@inject IGeolocation Geolocation
+@@inject IConnectivity Connectivity</pre>

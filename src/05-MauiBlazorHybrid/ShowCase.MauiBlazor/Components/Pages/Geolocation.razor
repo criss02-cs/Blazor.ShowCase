@@ -1,0 +1,145 @@
+@page "/geolocation"
+@inject IGeolocation GeolocationApi
+
+<PageTitle>Geolocation</PageTitle>
+
+<h1>Geolocation</h1>
+
+<div class="info-box">
+    <code>IGeolocation</code> accede al GPS del dispositivo tramite le API native del sistema operativo.
+    Nessun JS Interop, nessun permesso browser — il sistema chiede il permesso all'utente direttamente
+    tramite i dialog nativi di iOS / Android / macOS / Windows.
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Posizione GPS</h3><span class="badge-native">Native GPS</span></div>
+    <div class="showcase-card-body">
+        <div class="btn-row">
+            <button class="btn btn-primary" @onclick="GetLastKnown">
+                Ultima posizione nota (veloce)
+            </button>
+            <button class="btn btn-primary" @onclick="GetCurrent">
+                Posizione corrente (GPS live)
+            </button>
+        </div>
+
+        @if (isLoading)
+        {
+            <p style="margin-top:0.75rem"><em>Richiesta GPS in corso...</em></p>
+        }
+        else if (errorMessage is not null)
+        {
+            <p style="margin-top:0.75rem; color:#dc3545">@errorMessage</p>
+        }
+        else if (location is not null)
+        {
+            <table style="margin-top:0.75rem">
+                <tr><th>Campo</th><th>Valore</th></tr>
+                <tr><td>Latitudine</td><td>@location.Latitude.ToString("F6")°</td></tr>
+                <tr><td>Longitudine</td><td>@location.Longitude.ToString("F6")°</td></tr>
+                <tr><td>Altitudine</td><td>@(location.Altitude?.ToString("F1") ?? "N/A") m</td></tr>
+                <tr><td>Precisione</td><td>@(location.Accuracy?.ToString("F1") ?? "N/A") m</td></tr>
+                <tr><td>Velocità</td><td>@(location.Speed?.ToString("F1") ?? "N/A") m/s</td></tr>
+                <tr><td>Direzione</td><td>@(location.Course?.ToString("F1") ?? "N/A")°</td></tr>
+                <tr><td>Timestamp</td><td>@location.Timestamp.LocalDateTime.ToString("HH:mm:ss")</td></tr>
+                <tr><td>Fonte</td><td>@source</td></tr>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Accuratezza GPS — GeolocationAccuracy</h3></div>
+    <div class="showcase-card-body">
+        <table>
+            <tr><th>Livello</th><th>Precisione attesa</th><th>Uso tipico</th></tr>
+            <tr><td><code>Lowest</code></td><td>3000 m</td><td>City-level, risparmio batteria</td></tr>
+            <tr><td><code>Low</code></td><td>1000 m</td><td>Area locale</td></tr>
+            <tr><td><code>Medium</code></td><td>100 m</td><td>Default consigliato</td></tr>
+            <tr><td><code>High</code></td><td>10 m</td><td>Navigazione</td></tr>
+            <tr><td><code>Best</code></td><td>~1 m</td><td>Sport, precisione massima</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="showcase-card">
+    <div class="showcase-card-header"><h3>Implementazione</h3></div>
+    <div class="showcase-card-body">
+        <pre>@@inject IGeolocation Geolocation
+
+// Ultima posizione nota in cache (istantanea, no GPS)
+var last = await Geolocation.GetLastKnownLocationAsync();
+
+// Posizione corrente (attiva il GPS, più lenta)
+var current = await Geolocation.GetLocationAsync(new GeolocationRequest
+&#123;
+    DesiredAccuracy = GeolocationAccuracy.Medium,
+    Timeout = TimeSpan.FromSeconds(10)
+&#125;);
+
+// Permessi: configurare in AndroidManifest.xml / Info.plist
+// Android: ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION
+// iOS:     NSLocationWhenInUseUsageDescription (Info.plist)</pre>
+    </div>
+</div>
+
+@code {
+    private Location? location;
+    private string? errorMessage;
+    private string source = string.Empty;
+    private bool isLoading;
+
+    private async Task GetLastKnown()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            location = await GeolocationApi.GetLastKnownLocationAsync();
+            source = "Cache (ultima posizione nota)";
+            if (location is null) errorMessage = "Nessuna posizione nota in cache. Prova 'Posizione corrente'.";
+        }
+        catch (FeatureNotSupportedException)
+        {
+            errorMessage = "GPS non supportato su questo dispositivo.";
+        }
+        catch (PermissionException)
+        {
+            errorMessage = "Permesso di geolocalizzazione negato.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore: {ex.Message}";
+        }
+        finally { isLoading = false; }
+    }
+
+    private async Task GetCurrent()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            location = await GeolocationApi.GetLocationAsync(new GeolocationRequest
+            {
+                DesiredAccuracy = GeolocationAccuracy.Medium,
+                Timeout = TimeSpan.FromSeconds(10)
+            });
+            source = "GPS live";
+            if (location is null) errorMessage = "Impossibile ottenere la posizione.";
+        }
+        catch (FeatureNotSupportedException)
+        {
+            errorMessage = "GPS non supportato su questo dispositivo.";
+        }
+        catch (PermissionException)
+        {
+            errorMessage = "Permesso di geolocalizzazione negato.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore: {ex.Message}";
+        }
+        finally { isLoading = false; }
+    }
+}

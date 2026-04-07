@@ -1,0 +1,129 @@
+@page "/persistent-state"
+@rendermode InteractiveAuto
+@inject PersistentComponentState AppState
+
+<PageTitle>Persistent State</PageTitle>
+
+<h1>PersistentComponentState</h1>
+
+<div class="info-box">
+    <code>PersistentComponentState</code> è il meccanismo che trasferisce i dati
+    dal prerendering SSR al componente interattivo (Server o WASM) <strong>senza un secondo fetch</strong>.
+    Critico per la modalità Auto.
+</div>
+
+@if (isLoading)
+{
+    <p>Caricamento dati...</p>
+}
+else
+{
+    <ShowCaseCard Title="Dati caricati una sola volta">
+        <p>Questi dati sono stati caricati durante il <strong>prerendering SSR</strong>
+           e trasferiti al componente interattivo tramite <code>PersistentComponentState</code>.</p>
+        <p>Ricaricamenti del componente: <strong>@renderCount</strong></p>
+        <table>
+            <thead><tr><th>Data</th><th>Temp (°C)</th><th>Sommario</th></tr></thead>
+            <tbody>
+                @foreach (var f in forecasts!)
+                {
+                    <tr>
+                        <td>@f.Date.ToShortDateString()</td>
+                        <td>@f.TemperatureC</td>
+                        <td>@f.Summary</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p style="font-size:0.85rem; color:#666; margin-top:0.5rem">
+            Caricato alle: @loadedAt.ToString("HH:mm:ss.fff")
+        </p>
+    </ShowCaseCard>
+}
+
+<ShowCaseCard Title="Implementazione">
+    <pre>@@inject PersistentComponentState AppState
+
+private PersistingComponentStateSubscription _subscription;
+private IEnumerable&lt;WeatherForecast&gt;? forecasts;
+
+protected override async Task OnInitializedAsync()
+&#123;
+    // Sottoscrivi: persisti i dati prima del prerendering
+    _subscription = AppState.RegisterOnPersisting(PersistData);
+
+    // Prova a ripristinare dati già persistiti
+    if (!AppState.TryTakeFromJson&lt;List&lt;WeatherForecast&gt;&gt;(
+        "forecasts", out var restored))
+    &#123;
+        // Prima volta: carica i dati (SSR o prima visita)
+        forecasts = await weatherService.GetForecastsAsync();
+    &#125;
+    else
+    &#123;
+        // Dati già disponibili dal prerendering — nessun fetch!
+        forecasts = restored;
+    &#125;
+&#125;
+
+private Task PersistData()
+&#123;
+    AppState.PersistAsJson("forecasts", forecasts);
+    return Task.CompletedTask;
+&#125;
+
+public void Dispose() => _subscription.Dispose();</pre>
+</ShowCaseCard>
+
+@code {
+    private IEnumerable<WeatherForecast>? forecasts;
+    private bool isLoading = true;
+    private DateTime loadedAt;
+    private int renderCount;
+    private PersistingComponentStateSubscription _subscription;
+
+    private static readonly string[] Summaries = ["Soleggiato", "Nuvoloso", "Piovoso", "Nevoso"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _subscription = AppState.RegisterOnPersisting(PersistData);
+        renderCount++;
+
+        if (!AppState.TryTakeFromJson<List<WeatherForecastData>>("forecasts", out var restored))
+        {
+            // Simula caricamento dati
+            await Task.Delay(500);
+            var rng = new Random();
+            forecasts = Enumerable.Range(1, 5).Select(i =>
+                new WeatherForecast(
+                    DateOnly.FromDateTime(DateTime.Now.AddDays(i)),
+                    rng.Next(-5, 35),
+                    Summaries[rng.Next(Summaries.Length)]));
+        }
+        else
+        {
+            // Dati già persistiti: nessun caricamento aggiuntivo
+            forecasts = restored!.Select(d =>
+                new WeatherForecast(d.Date, d.Temp, d.Summary));
+        }
+
+        loadedAt = DateTime.Now;
+        isLoading = false;
+    }
+
+    private Task PersistData()
+    {
+        if (forecasts is not null)
+        {
+            AppState.PersistAsJson("forecasts",
+                forecasts.Select(f =>
+                    new WeatherForecastData(f.Date, f.TemperatureC, f.Summary)).ToList());
+        }
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => _subscription.Dispose();
+
+    // DTO serializzabile per la persistenza
+    private record WeatherForecastData(DateOnly Date, int Temp, string? Summary);
+}

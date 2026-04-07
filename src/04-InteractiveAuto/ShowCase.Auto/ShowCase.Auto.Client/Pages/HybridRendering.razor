@@ -1,0 +1,43 @@
+@page "/hybrid-rendering"
+
+<PageTitle>Hybrid Rendering</PageTitle>
+
+<h1>Hybrid Rendering</h1>
+
+<div class="info-box">
+    In Blazor 8+, componenti con render mode diversi possono coesistere nella stessa pagina.
+    Questa pagina è Static SSR ma include componenti interattivi via <code>@@rendermode</code>.
+</div>
+
+<ShowCaseCard Title="Componente Static SSR (questa card)">
+    <p>Questo testo è generato sul server come HTML statico.</p>
+    <p>Generato alle: <strong>@DateTime.Now.ToString("HH:mm:ss")</strong> (non si aggiorna)</p>
+</ShowCaseCard>
+
+<ShowCaseCard Title="Componente Auto (interattivo)" RenderModeBadge="Auto" BadgeColor="warning">
+    <InteractiveWidget />
+</ShowCaseCard>
+
+<ShowCaseCard Title="Regole del rendering ibrido">
+    <table>
+        <tr><th>Scenario</th><th>Supportato?</th></tr>
+        <tr><td>SSR con figlio Auto</td><td>✅ Sì</td></tr>
+        <tr><td>SSR con figlio Server</td><td>✅ Sì</td></tr>
+        <tr><td>SSR con figlio WASM</td><td>✅ Sì</td></tr>
+        <tr><td>Server con figlio WASM</td><td>❌ No (conflitto render mode)</td></tr>
+        <tr><td>WASM con figlio Server</td><td>❌ No (conflitto render mode)</td></tr>
+        <tr><td>Auto con figlio Server/WASM esplicito</td><td>❌ No (figlio eredita l'Auto del padre)</td></tr>
+    </table>
+    <pre style="margin-top:1rem">
+// Applica render mode a un componente figlio da una pagina SSR:
+&lt;MioComponente @@rendermode="InteractiveAuto" /&gt;
+&lt;MioComponente @@rendermode="InteractiveServer" /&gt;
+&lt;MioComponente @@rendermode="InteractiveWebAssembly" /&gt;
+
+// Applica render mode nell'attributo del componente stesso:
+@@attribute [RenderModeInteractiveAuto]
+
+// Disabilita prerendering:
+@@rendermode new InteractiveAutoRenderMode(prerender: false)
+    </pre>
+</ShowCaseCard>

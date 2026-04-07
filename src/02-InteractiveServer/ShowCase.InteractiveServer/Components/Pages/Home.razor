@@ -1,0 +1,54 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>Interactive Server — ShowCase</PageTitle>
+
+<h1>Interactive Server Rendering</h1>
+<p>Il componente viene eseguito sul server con un circuito SignalR attivo. Ogni interazione UI invia messaggi al server via WebSocket e aggiorna il DOM tramite diff patch.</p>
+
+<div class="info-box">
+    <strong>Render Mode:</strong> <code>@@rendermode InteractiveServer</code>.
+    Il codice C# viene eseguito <em>sempre</em> sul server. Il browser riceve solo diff HTML.
+</div>
+
+<h2>Funzionalità dimostrate</h2>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+    <ShowCaseCard Title="Stateful Counter" RenderModeBadge="Server" BadgeColor="info">
+        Stato persistente tra navigazioni (circuito attivo), Scoped DI.
+        <br/><a href="/stateful-counter">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Live Search" RenderModeBadge="Server" BadgeColor="info">
+        <code>@@oninput</code> con aggiornamento in tempo reale senza round-trip HTTP.
+        <br/><a href="/live-search">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="JS Interop" RenderModeBadge="Server" BadgeColor="info">
+        <code>IJSRuntime</code>: chiamate C#→JS e JS→C# via <code>InvokeAsync</code>.
+        <br/><a href="/js-interop">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Dependency Injection" RenderModeBadge="Server" BadgeColor="info">
+        Lifetime Scoped/Singleton/Transient, servizi iniettati nei componenti.
+        <br/><a href="/dependency-injection">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Error Boundary" RenderModeBadge="Server" BadgeColor="info">
+        <code>&lt;ErrorBoundary&gt;</code>: cattura eccezioni e mostra UI di fallback.
+        <br/><a href="/error-boundary">→ Demo</a>
+    </ShowCaseCard>
+
+    <ShowCaseCard Title="Circuit Events" RenderModeBadge="Server" BadgeColor="info">
+        <code>CircuitHandler</code>: eventi di connessione/disconnessione SignalR.
+        <br/><a href="/circuit-events">→ Demo</a>
+    </ShowCaseCard>
+</div>
+
+<h2>Come funziona il circuito SignalR</h2>
+<pre>// Ogni tab del browser crea un "circuito" (connessione SignalR)
+// Il server mantiene lo stato in memoria per ogni circuito
+// Quando il circuito si chiude, lo stato viene liberato
+
+// Click su un bottone:
+// Browser → WebSocket msg → Server esegue EventHandler
+//        ← WebSocket msg ← Server invia diff DOM → Browser applica patch</pre>
