@@ -38,8 +38,8 @@ Blazor.ShowCase/
 
 ## Prerequisiti
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- Un IDE: [Visual Studio 2022](https://visualstudio.microsoft.com/) (v17.8+), [VS Code](https://code.visualstudio.com/) con C# Dev Kit, o [JetBrains Rider](https://www.jetbrains.com/rider/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Un IDE: [Visual Studio 2027](https://visualstudio.microsoft.com/) (v17.8+), [VS Code](https://code.visualstudio.com/) con C# Dev Kit, o [JetBrains Rider](https://www.jetbrains.com/rider/)
 - **Solo per il progetto MAUI (05):** workload .NET MAUI
 
 ```bash
@@ -77,7 +77,7 @@ dotnet build src/05-MauiBlazorHybrid/ShowCase.MauiBlazor/ShowCase.MauiBlazor.csp
   -f net9.0-android -t:Run
 ```
 
-> Per MAUI si consiglia l'avvio tramite **Visual Studio 2022** o **Rider** che gestiscono
+> Per MAUI si consiglia l'avvio tramite **Visual Studio 2026** o **Rider** che gestiscono
 > automaticamente la selezione del target (simulatore iOS, emulatore Android, ecc.).
 
 > Le porte esatte sono visibili in `Properties/launchSettings.json` di ciascun progetto.  
