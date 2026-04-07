@@ -1,6 +1,6 @@
 # Blazor.ShowCase
 
-Soluzione didattica **.NET 9 / Blazor** che mostra le funzionalità specifiche di ciascun render mode Blazor e del modello Blazor Hybrid su .NET MAUI.
+Soluzione didattica **.NET 10 / Blazor** che mostra le funzionalità specifiche di ciascun render mode Blazor e del modello Blazor Hybrid su .NET MAUI.
 
 Ogni progetto è completamente autonomo e avviabile indipendentemente.
 
