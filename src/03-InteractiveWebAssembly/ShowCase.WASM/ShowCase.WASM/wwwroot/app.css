@@ -35,7 +35,7 @@ body {
 }
 .nav-list li a:hover { background: rgba(255,255,255,0.15); color: white; }
 
-.main-content { flex: 1; padding: 2rem; max-width: 900px; }
+.main-content { flex: 1; padding: 2rem; }
 
 h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
 h2 { font-size: 1.25rem; margin-bottom: 1rem; color: #2e7d32; }

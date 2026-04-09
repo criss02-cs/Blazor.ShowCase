@@ -54,7 +54,6 @@ body {
 .main-content {
     flex: 1;
     padding: 2rem;
-    max-width: 900px;
 }
 
 h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }

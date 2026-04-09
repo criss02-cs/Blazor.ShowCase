@@ -41,7 +41,7 @@ html, body {
 .nav-list li a:hover,
 .nav-list li a.active { background: rgba(255,255,255,0.15); color: white; }
 
-.main-content { flex: 1; padding: 1.5rem; max-width: 900px; overflow-y: auto; }
+.main-content { flex: 1; padding: 1.5rem; overflow-y: auto; }
 
 h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
 h2 { font-size: 1.15rem; margin-bottom: 0.75rem; color: #512BD4; }
