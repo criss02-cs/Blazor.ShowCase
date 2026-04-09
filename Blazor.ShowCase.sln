@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31903.59
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11626.88 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{4F52FD11-658E-A102-6CD3-7D7C16FFA15B}"
 EndProject
@@ -127,6 +127,7 @@ Global
 		{8CB42542-D054-444E-A089-42AEBE002C8B}.Release|x86.Build.0 = Release|Any CPU
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Debug|x86.ActiveCfg = Debug|Any CPU
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -146,5 +147,8 @@ Global
 		{02D81601-97B4-40BA-B5C0-9D8DD04C8972} = {0EBD66CE-2DEF-E3CA-5A43-E05F1A1B1A58}
 		{8CB42542-D054-444E-A089-42AEBE002C8B} = {0EBD66CE-2DEF-E3CA-5A43-E05F1A1B1A58}
 		{B3A1C0DE-CAFE-4242-BEEF-DEADBEEF0005} = {0972D002-827E-B88C-3E84-A0ABB13FA484}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1C7BF97C-AFD7-486F-90D5-BD30781D2B14}
 	EndGlobalSection
 EndGlobal
